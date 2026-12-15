@@ -220,7 +220,12 @@ export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product
               <En>{tag}</En>
             </Tag>
           ))}
-          {version !== undefined ? <VersionBadge product={product} testId={`product-card-${product.id}-version`} /> : <Tag>{t(`products.families.${product.family}`)}</Tag>}
+          {/* No version: its tags say what it is; with neither, its family's name. */}
+          {version !== undefined ? (
+            <VersionBadge product={product} testId={`product-card-${product.id}-version`} />
+          ) : (
+            product.tags.length === 0 && <Tag>{t(`products.families.${product.family}`)}</Tag>
+          )}
         </Stack>
       </Stack>
       <Typography component={headingLevel} sx={(theme) => ({ fontFamily: monospaceOf(theme), fontWeight: 700, fontSize: "1.125rem", letterSpacing: "-0.02em" })}>

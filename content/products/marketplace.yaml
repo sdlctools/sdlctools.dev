@@ -3,6 +3,7 @@ name: sdlctools marketplace
 family: skills
 order: 1
 accent: 4
+tags: [marketplace]
 tagline: The plugins' catalogue, with every skill's recorded session replayed.
 summary: >-
   The web page of the sdlctools Claude Code plugin marketplace: what it is and how to add it, its plugins, each

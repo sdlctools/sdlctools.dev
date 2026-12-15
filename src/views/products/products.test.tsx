@@ -70,6 +70,10 @@ describe("the products page (/products)", () => {
     expect(screen.getByTestId("product-card-dream-cli-version")).toHaveTextContent("v0.1.0");
     expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent("v0.1.1");
     expect(screen.queryByTestId("product-card-marketplace-version")).toBeNull();
+    // No version: its tag in its place, not its family's name.
+    const marketplace = screen.getByTestId("product-card-marketplace");
+    expect(within(marketplace).getByTestId("product-card-marketplace-tag-marketplace")).toHaveTextContent("marketplace");
+    expect(marketplace).not.toHaveTextContent("Coding assistants skills");
   });
 
   it("is in Hebrew under Hebrew, and passes axe's page rules with no skipped heading level", async () => {

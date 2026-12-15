@@ -59,7 +59,7 @@ The file's name is the product's id and address (`/products/<id>`), kebab-case. 
 | `family` | `web` (web platforms), `javascript` (JS/TS libraries), `python` (Python packages), `plugins` (Claude Code plugins), `skills` (coding assistants skills) | `lab`, or a product family | Its group, its section: what it is. Where it is published shows as its version's badge (`npm \| v0.1.6`, `PyPI \| v0.3.6`), from its release, never written by hand. A file with a `stage` (or `family: lab`) is a Lab card, with no page: in the Lab's own section, or in a family's when it names one (the jira-sdlc web app among the web platforms), marked Lab and its stage there too |
 | `order` | required | required | Its place in its family (0–999), then by name |
 | `accent` | required | required | A theme series colour, 0–7: the product's own accent (decoration and large text only) |
-| `tags` | optional | — | Short kebab-case marks, shown as written on its card (beside the version) and in its hero: `[claude]` on the Claude Code plugins |
+| `tags` | optional | — | Short kebab-case marks, shown as written on its card (beside the version) and in its hero: `[claude]` on the Claude Code plugins, `[marketplace]` on the marketplace. A card with no version shows its tags alone, and its family's name only when it has no tags either |
 | `tagline`, `summary` | required | required | One line; a paragraph |
 | `why` | required | — | Paragraphs |
 | `how` | required | — | Steps, `{ title, text }` each |
