@@ -83,7 +83,7 @@ PyPI: `pipx install <name>`), the release's facts (a plugin's `plugin.json` vers
 manifests still say 0.9.4 for jira-sdlc —, the tag, the license, its skills; npm's packages; PyPI's version and
 Python), and the links (and the guide). A product with no release says so.
 
-The home page's hero replays `HERO_SESSION` (`src/data/sessions.ts`): jira-sdlc's assigner planning CVJ-106.
+The home page's hero replays `HERO_SESSION` (`src/data/sessions.ts`): jira-sdlc's assigner planning CVJ-106. It is hidden for now (`SHOW_HERO_SESSION` in `HomeMain.tsx`).
 
 ## 4. The sessions — `content/sessions/`
 

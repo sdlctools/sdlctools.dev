@@ -16,7 +16,7 @@ bar on top, a footer), and its templates, example screens and template blocks we
 
 | Page | Route | Screen |
 | --- | --- | --- |
-| Home | `/` | `src/views/home/HomeMain.tsx`: the claim over a real session replayed (jira-sdlc's assigner planning CVJ-106), the products by family, the Lab, the maker, the latest articles |
+| Home | `/` | `src/views/home/HomeMain.tsx`: the claim (the real session replayed under it, jira-sdlc's assigner planning CVJ-106, hidden for now: `SHOW_HERO_SESSION`), the products by family, the Lab, the maker, the latest articles |
 | Products | `/products` | `src/views/products/ProductsMain.tsx`: every product by family, then the Lab |
 | A product | `/products/:productId` | `ProductMain.tsx`: what, why, how, its sessions or code, install, its release's facts, its links out |
 | About | `/about` | `src/views/about/AboutMain.tsx`: the story in the first person, how the products are made, one issue's three sessions |

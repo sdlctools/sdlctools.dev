@@ -19,7 +19,10 @@ import { CardGrid, Eyebrow, LabCard, ProductCard, Section, Wrap } from "../site/
 import { tint } from "../site/style";
 import { Session } from "../site/Sessions";
 
-/** **The hero**: the claim (the page's `h1`), the maker in a sentence, the two calls; then a real session, wide, on the brand's glow. */
+/** The hero's replayed session (`HERO_SESSION`), hidden for now: `true` brings it back, caption and link included. */
+const SHOW_HERO_SESSION: boolean = false;
+
+/** **The hero**: the claim (the page's `h1`), the maker in a sentence, the two calls; then, when shown, a real session, wide, on the brand's glow. */
 const Hero = () => {
   const { t } = useTranslation();
   useOwnPageHeading();
@@ -62,33 +65,35 @@ const Hero = () => {
             </Stack>
           </Box>
         </Box>
-        <Box
-          component="figure"
-          data-testid="home-session"
-          sx={(theme) => ({
-            m: 0,
-            mt: { xs: 6, md: 9 },
-            position: "relative",
-            "&::before": {
-              content: '""',
-              position: "absolute",
-              inset: "-8% -4% auto",
-              height: "80%",
-              zIndex: -1,
-              backgroundImage: `radial-gradient(ellipse 50% 50% at 50% 50%, ${tint(paletteVar(theme, "primary.main"), 0.18)}, transparent 70%)`,
-            },
-          })}
-        >
-          <Session session={HERO_SESSION} rows={20} />
-          <Stack component="figcaption" direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", gap: 1, mt: 2 }}>
-            <Typography variant="body2" sx={(theme) => ({ color: "text.secondary", fontFamily: monospaceOf(theme), fontSize: "0.8125rem" })}>
-              {t("home.session.caption")}
-            </Typography>
-            <Link component={RouterLink} to="/products/jira-sdlc" underline="hover" variant="body2" sx={{ fontWeight: 600, flexShrink: 0 }}>
-              {t("home.session.more")}
-            </Link>
-          </Stack>
-        </Box>
+        {SHOW_HERO_SESSION && (
+          <Box
+            component="figure"
+            data-testid="home-session"
+            sx={(theme) => ({
+              m: 0,
+              mt: { xs: 6, md: 9 },
+              position: "relative",
+              "&::before": {
+                content: '""',
+                position: "absolute",
+                inset: "-8% -4% auto",
+                height: "80%",
+                zIndex: -1,
+                backgroundImage: `radial-gradient(ellipse 50% 50% at 50% 50%, ${tint(paletteVar(theme, "primary.main"), 0.18)}, transparent 70%)`,
+              },
+            })}
+          >
+            <Session session={HERO_SESSION} rows={20} />
+            <Stack component="figcaption" direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", gap: 1, mt: 2 }}>
+              <Typography variant="body2" sx={(theme) => ({ color: "text.secondary", fontFamily: monospaceOf(theme), fontSize: "0.8125rem" })}>
+                {t("home.session.caption")}
+              </Typography>
+              <Link component={RouterLink} to="/products/jira-sdlc" underline="hover" variant="body2" sx={{ fontWeight: 600, flexShrink: 0 }}>
+                {t("home.session.more")}
+              </Link>
+            </Stack>
+          </Box>
+        )}
       </Wrap>
     </Box>
   );
@@ -96,9 +101,9 @@ const Hero = () => {
 
 /**
  * **The home page** (`/`) — the brand at a glance: the claim and the caption
- * over a real Claude Code session replayed by conversationjs (jira-sdlc's
- * assigner planning issue CVJ-106), the product family by family, the Lab,
- * the maker in a line, and the latest articles.
+ * (the real session replayed under them, jira-sdlc's assigner planning issue
+ * CVJ-106, is hidden for now: `SHOW_HERO_SESSION`), the product family by
+ * family, the Lab, the maker in a line, and the latest articles.
  */
 export default function HomeMain() {
   const { t, i18n } = useTranslation();
