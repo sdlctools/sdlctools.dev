@@ -10,7 +10,7 @@ import { preloadSessions } from "../../test/sessions";
 
 /*
   The products page and each product's page, over the fixtures' released
-  facts (`yarn sync:fixtures`: the plugins at v0.10.0, npm's and PyPI's
+  facts (`yarn sync:fixtures`: the plugins at v0.11.0, npm's and PyPI's
   answers in `scripts/products/fixtures/`) and the site's own words
   (`content/products/`).
 */
@@ -54,11 +54,11 @@ describe("the products page (/products)", () => {
 
   it("shows each card's version as its release says, none for a product with no release", () => {
     renderApp("/products");
-    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.1.0");
+    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.11.0");
     // Published on a registry: a badge naming it, then the version; a plugin or a GitHub-only release: the version alone.
     expect(screen.getByTestId("product-card-conversationjs-version")).toHaveTextContent(/^npmv0\.1\.6$/);
     expect(screen.getByTestId("product-card-cedit-version")).toHaveTextContent(/^PyPIv0\.3\.6$/);
-    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent(/^v0\.1\.0$/);
+    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent(/^v0\.11\.0$/);
     expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent(/^v0\.1\.1$/);
     expect(screen.getByRole("heading", { level: 2, name: "JS/TS libraries" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Python packages" })).toBeInTheDocument();
@@ -114,9 +114,9 @@ describe("a product's page (/products/:id)", () => {
     renderApp("/products/jira-sdlc");
     await screen.findByTestId("product-jira-sdlc");
     expect(screen.getByTestId("product-tag-claude")).toHaveTextContent("claude");
-    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.9.4");
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.11.0");
     const release = within(screen.getByTestId("product-release"));
-    expect(release.getByRole("link", { name: "sdlctools/plugins v0.10.0" })).toHaveAttribute("href", "https://github.com/sdlctools/plugins/releases/tag/v0.10.0");
+    expect(release.getByRole("link", { name: "sdlctools/plugins v0.11.0" })).toHaveAttribute("href", "https://github.com/sdlctools/plugins/releases/tag/v0.11.0");
     expect(release.getByText("Apache-2.0")).toBeInTheDocument();
     expect(within(screen.getByTestId("product-skills")).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "/jira-sdlc:handover",

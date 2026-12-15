@@ -40,10 +40,10 @@ src/data/products.ts                PRODUCTS (by family, then order), LAB (the L
 - **A fetch that fails fails the sync**, naming the URL, whatever a stale cache holds: a build never ships facts it
   could not confirm. Every problem of every file is listed at once (`SyncError`).
 - **The tests never read the network.** `yarn sync:fixtures` (run by every `pretest*`) reads the same content with
-  the released facts from `scripts/products/fixtures/` (a trimmed copy of sdlctools/plugins v0.10.0's manifests and
+  the released facts from `scripts/products/fixtures/` (a trimmed copy of sdlctools/plugins v0.11.0's manifests and
   skills' frontmatter; npm's, PyPI's and GitHub's answers, GitHub's as `github/<owner>-<name>.release.json` and
   `.repo.json`) into `src/generated/products.fixtures.ts`; under Vitest, `vite.config.ts` resolves
-  `generated/products` to it. So the tests' versions are the fixtures' (jira-sdlc 0.9.4, stack 0.1.0,
+  `generated/products` to it. So the tests' versions are the fixtures' (jira-sdlc and stack 0.11.0, the tag's,
   @conversationjs/* 0.1.6, dream-cli 0.1.0, cedit 0.3.6, cl10n 0.1.5 (PyPI's markdown-localization), xstate-online-editor v0.1.1 and
   the jira-sdlc web app v0.1.0 (sdlctools/jira-sdlc's release) on GitHub) and don't move when a package is released. Refresh a fixture by hand when its shape changes, not to chase a version.
 - `scripts/products/sync.test.ts` (the `scripts` test group, plain Node) covers each source, the cache, and every
@@ -88,8 +88,8 @@ The hero (family, name as the `h1`, tagline, `Released`, version, license, the l
 sessions as tabs (`views/site/Sessions.tsx`: one at a time, lazily — conversationjs and each log are chunks of
 their own), what it is and why, how it works, its code, then **Release and links**: the install lines (plugins: the
 marketplace's `/plugin marketplace add` and `/plugin install <plugin>@<marketplace>`; npm: `npm install <first>`;
-PyPI: `pipx install <name>`; or the content file's own `install` lines), the release's facts (a plugin's `plugin.json` version — shown as written: v0.10.0's
-manifests still say 0.9.4 for jira-sdlc —, the tag, the license, its skills; npm's packages; PyPI's version and
+PyPI: `pipx install <name>`; or the content file's own `install` lines), the release's facts (a plugin's version: its `plugin.json`'s as written, else the
+marketplace listing's, else the release tag's — from v0.11.0 the manifests name none, so the tag's —, the tag, the license, its skills; npm's packages; PyPI's version and
 Python), its latest GitHub release (`GithubReleaseFacts`, `views/products/ReleaseFacts.tsx`: the repository and tag
 linked to the release's page, the day it was published; its version and license too when no package gives them), and
 the links (and the guide). The version on its card and in its hero is its package's, else its GitHub release's tag

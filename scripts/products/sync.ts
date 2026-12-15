@@ -250,6 +250,9 @@ const frontmatterOf = (text: string): unknown => {
   return match === null ? undefined : parseYaml(match[1]);
 };
 
+/** A release tag's version: `v0.11.0` → `0.11.0`; none for a ref that isn't a version (a branch, a commit). */
+export const versionOfTag = (ref: string): string | undefined => (/^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(ref) ? ref.replace(/^v/, "") : undefined);
+
 /**
  * **One plugin's released facts**: its listing in the marketplace manifest,
  * its `plugin.json` and its skills' names and descriptions, at the tag.
@@ -312,8 +315,13 @@ export const readPluginRelease = (dir: string, config: SyncConfig, plugin: strin
         })
     : [];
 
-  const version = stringField(json, "version");
+  // Its version: its plugin.json's, else the marketplace listing's, else the release tag's (from v0.11.0 the
+  // manifests name none: "the version lives only in the tag").
+  const ownVersion = stringField(json, "version");
   const listedVersion = stringField(entry, "version");
+  const tagVersion = versionOfTag(config.plugins.ref);
+  const version = ownVersion ?? listedVersion ?? tagVersion;
+  const versionFrom = ownVersion !== undefined ? "plugin.json" : listedVersion !== undefined ? "marketplace" : tagVersion !== undefined ? "tag" : undefined;
   const license = stringField(json, "license");
   return {
     source: "plugins",
@@ -322,6 +330,7 @@ export const readPluginRelease = (dir: string, config: SyncConfig, plugin: strin
     marketplace,
     plugin,
     ...(version !== undefined && { version }),
+    ...(versionFrom !== undefined && { versionFrom }),
     ...(listedVersion !== undefined && { listedVersion }),
     ...(license !== undefined && { license }),
     skills,
@@ -763,7 +772,7 @@ export const buildCatalog = async ({
 /** Differences worth a line, not a failure: a plugin whose two manifests give different versions. */
 export const warningsOf = (catalog: Catalog): string[] =>
   catalog.products.flatMap(({ release }) =>
-    release?.source === "plugins" && release.listedVersion !== undefined && release.version !== undefined && release.listedVersion !== release.version
+    release?.source === "plugins" && release.versionFrom === "plugin.json" && release.listedVersion !== undefined && release.listedVersion !== release.version
       ? [`plugin "${release.plugin}": ${release.repo}@${release.ref} lists version ${release.listedVersion}, its plugin.json says ${release.version}`]
       : [],
   );

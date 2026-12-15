@@ -40,7 +40,7 @@ describe("the home page", () => {
       const group = within(screen.getByTestId(`home-family-${family}`));
       for (const product of products) expect(group.getByRole("link", { name: product.name })).toHaveAttribute("href", `/products/${product.id}`);
     }
-    expect(within(screen.getByTestId("product-card-jira-sdlc")).getByTestId("product-card-jira-sdlc-version")).toHaveTextContent("v0.9.4");
+    expect(within(screen.getByTestId("product-card-jira-sdlc")).getByTestId("product-card-jira-sdlc-version")).toHaveTextContent("v0.11.0");
     expect(within(screen.getByTestId("product-card-cedit")).getByTestId("product-card-cedit-version")).toHaveTextContent("v0.3.6");
     expect(section.getByRole("link", { name: "All products" })).toHaveAttribute("href", "/products");
   });

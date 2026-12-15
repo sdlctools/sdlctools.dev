@@ -34,8 +34,10 @@ export type PluginRelease = {
   /** The marketplace's name (`/plugin install <plugin>@<marketplace>`). */
   marketplace: string;
   plugin: string;
-  /** The plugin's own `plugin.json` version, as written. */
+  /** The plugin's version: its `plugin.json`'s as written, else the marketplace listing's, else the release tag's. */
   version?: string;
+  /** Where `version` was read. */
+  versionFrom?: "plugin.json" | "marketplace" | "tag";
   /** The marketplace listing's version, as written (may differ from `version`). */
   listedVersion?: string;
   license?: string;

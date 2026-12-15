@@ -25,6 +25,7 @@ import {
   readGithubRelease,
   readNpmRelease,
   readPluginRelease,
+  versionOfTag,
   readPypiRelease,
   renderModule,
   resolvePluginsSource,
@@ -38,7 +39,7 @@ import {
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
 const PLUGINS_DIR = join(FIXTURES, "plugins");
-const CONFIG: SyncConfig = { plugins: { repo: "sdlctools/plugins", ref: "v0.10.0" } };
+const CONFIG: SyncConfig = { plugins: { repo: "sdlctools/plugins", ref: "v0.11.0" } };
 
 const scratch: string[] = [];
 const tempDir = (): string => {
@@ -249,14 +250,15 @@ describe("the plugins repository", () => {
     expect(release).toMatchObject({
       source: "plugins",
       repo: "sdlctools/plugins",
-      ref: "v0.10.0",
+      ref: "v0.11.0",
       marketplace: "sdlctools",
       plugin: "jira-sdlc",
-      version: "0.9.4",
-      listedVersion: "0.9.4",
+      // From v0.11.0 neither manifest names a version: the tag's is the plugin's.
+      version: "0.11.0",
+      versionFrom: "tag",
       license: "Apache-2.0",
       install: ["/plugin marketplace add sdlctools/plugins", "/plugin install jira-sdlc@sdlctools"],
-      releaseUrl: "https://github.com/sdlctools/plugins/releases/tag/v0.10.0",
+      releaseUrl: "https://github.com/sdlctools/plugins/releases/tag/v0.11.0",
     });
     // Every folder of skills/ but _shared, by name.
     expect(release?.skills.map((skill) => skill.invocation)).toEqual([
@@ -271,10 +273,33 @@ describe("the plugins repository", () => {
     expect(release?.skills[2].description).toMatch(/^Implements the Jira issue/);
   });
 
+  it("takes a plugin's version from its plugin.json, else the marketplace's listing, else the release tag", () => {
+    const dir = tempDir();
+    cpSync(PLUGINS_DIR, dir, { recursive: true });
+    const manifest = JSON.parse(readFileSync(join(dir, ".claude-plugin/marketplace.json"), "utf8"));
+    manifest.plugins[1].version = "0.2.0";
+    write(dir, ".claude-plugin/marketplace.json", JSON.stringify(manifest));
+    expect(readPluginRelease(dir, CONFIG, "stack", [], "x")).toMatchObject({ version: "0.2.0", versionFrom: "marketplace", listedVersion: "0.2.0" });
+    write(dir, "plugins/stack/.claude-plugin/plugin.json", JSON.stringify({ name: "stack", version: "0.1.0" }));
+    expect(readPluginRelease(dir, CONFIG, "stack", [], "x")).toMatchObject({ version: "0.1.0", versionFrom: "plugin.json", listedVersion: "0.2.0" });
+    // A ref that isn't a version (a branch) gives none.
+    const branch = readPluginRelease(PLUGINS_DIR, { plugins: { ...CONFIG.plugins, ref: "main" } }, "stack", [], "x");
+    expect(branch?.version).toBeUndefined();
+    expect(branch?.versionFrom).toBeUndefined();
+  });
+
+  it("reads a tag's version: v0.11.0 → 0.11.0, none for a branch or a commit", () => {
+    expect(versionOfTag("v0.11.0")).toBe("0.11.0");
+    expect(versionOfTag("1.2.3")).toBe("1.2.3");
+    expect(versionOfTag("v1.0.0-rc.1")).toBe("1.0.0-rc.1");
+    expect(versionOfTag("main")).toBeUndefined();
+    expect(versionOfTag("eefd438")).toBeUndefined();
+  });
+
   it("refuses a plugin the marketplace doesn't list, naming what it lists", () => {
     const problems: string[] = [];
     expect(readPluginRelease(PLUGINS_DIR, CONFIG, "devkit", problems, "content/products/skills.yaml")).toBeUndefined();
-    expect(problems).toEqual(['content/products/skills.yaml: release.plugins "devkit": sdlctools/plugins@v0.10.0 lists no such plugin (it has jira-sdlc, stack)']);
+    expect(problems).toEqual(['content/products/skills.yaml: release.plugins "devkit": sdlctools/plugins@v0.11.0 lists no such plugin (it has jira-sdlc, stack)']);
   });
 
   it("refuses a malformed manifest, a skill whose name isn't its folder's, and a missing plugin.json", () => {
@@ -286,13 +311,13 @@ describe("the plugins repository", () => {
     readPluginRelease(dir, CONFIG, "stack", problems, "x");
     readPluginRelease(dir, CONFIG, "jira-sdlc", problems, "x");
     expect(problems).toEqual([
-      'sdlctools/plugins@v0.10.0: plugins/stack/skills/survey/SKILL.md: its frontmatter name must be "survey"',
-      "sdlctools/plugins@v0.10.0: plugins/jira-sdlc/.claude-plugin/plugin.json: missing",
+      'sdlctools/plugins@v0.11.0: plugins/stack/skills/survey/SKILL.md: its frontmatter name must be "survey"',
+      "sdlctools/plugins@v0.11.0: plugins/jira-sdlc/.claude-plugin/plugin.json: missing",
     ]);
     write(dir, ".claude-plugin/marketplace.json", "{ not json");
     const broken: string[] = [];
     readPluginRelease(dir, CONFIG, "stack", broken, "x");
-    expect(broken[0]).toMatch(/^sdlctools\/plugins@v0\.10\.0: \.claude-plugin\/marketplace\.json: not valid JSON/);
+    expect(broken[0]).toMatch(/^sdlctools\/plugins@v0\.11\.0: \.claude-plugin\/marketplace\.json: not valid JSON/);
   });
 
   it("reads a local checkout from MARKETPLACE_DIR, as it is, and refuses one without a manifest", async () => {
@@ -308,11 +333,11 @@ describe("the plugins repository", () => {
     const cacheDir = tempDir();
     const { http, calls } = mapHttp({ [tarballUrl(CONFIG)]: fixturesTarball() });
     const first = await resolvePluginsSource({ config: CONFIG, cacheDir, http });
-    expect(first).toEqual({ dir: join(cacheDir, "sdlctools-plugins-v0.10.0"), from: "download" });
+    expect(first).toEqual({ dir: join(cacheDir, "sdlctools-plugins-v0.11.0"), from: "download" });
     expect(existsSync(join(first.dir, ".claude-plugin/marketplace.json"))).toBe(true);
     const second = await resolvePluginsSource({ config: CONFIG, cacheDir, http });
     expect(second.from).toBe("cache");
-    expect(calls).toEqual(["https://codeload.github.com/sdlctools/plugins/tar.gz/refs/tags/v0.10.0"]);
+    expect(calls).toEqual(["https://codeload.github.com/sdlctools/plugins/tar.gz/refs/tags/v0.11.0"]);
   });
 
   it("fails on a tag that isn't there, a download that isn't a tarball, and an archive with no manifest, leaving no cache", async () => {
@@ -327,7 +352,7 @@ describe("the plugins repository", () => {
     expect(await problemsOf(() => resolvePluginsSource({ config: CONFIG, cacheDir, http: mapHttp({ [tarballUrl(CONFIG)]: new Uint8Array(readFileSync(join(empty, "x.tar.gz"))) }).http }))).toEqual([
       `${tarballUrl(CONFIG)}: the archive has no .claude-plugin/marketplace.json`,
     ]);
-    expect(existsSync(join(cacheDir, "sdlctools-plugins-v0.10.0"))).toBe(false);
+    expect(existsSync(join(cacheDir, "sdlctools-plugins-v0.11.0"))).toBe(false);
   });
 });
 
@@ -513,16 +538,23 @@ describe("the catalog", () => {
     );
     expect(problems).toEqual([
       "content/products/a.yaml: PyPI missing: https://pypi.org/pypi/missing/json: HTTP 404",
-      'content/products/b.yaml: release.plugins "devkit": sdlctools/plugins@v0.10.0 lists no such plugin (it has jira-sdlc, stack)',
+      'content/products/b.yaml: release.plugins "devkit": sdlctools/plugins@v0.11.0 lists no such plugin (it has jira-sdlc, stack)',
       "content/products/c.yaml: GitHub x/none: https://api.github.com/repos/x/none/releases/latest: HTTP 404",
     ]);
   });
 
-  it("warns when a plugin's listing and its plugin.json give different versions", () => {
-    const release = readPluginRelease(PLUGINS_DIR, CONFIG, "stack", [], "x")!;
+  it("warns when a plugin's listing and its plugin.json give different versions, and only then", () => {
+    const dir = tempDir();
+    cpSync(PLUGINS_DIR, dir, { recursive: true });
+    write(dir, "plugins/stack/.claude-plugin/plugin.json", JSON.stringify({ name: "stack", version: "0.1.0" }));
+    const release = readPluginRelease(dir, CONFIG, "stack", [], "x")!;
+    expect(release).toMatchObject({ version: "0.1.0", versionFrom: "plugin.json" });
     const catalog = { products: [{ ...JSON.parse("{}"), release: { ...release, listedVersion: "0.2.0" } }], lab: [] };
-    expect(warningsOf(catalog)).toEqual(['plugin "stack": sdlctools/plugins@v0.10.0 lists version 0.2.0, its plugin.json says 0.1.0']);
+    expect(warningsOf(catalog)).toEqual(['plugin "stack": sdlctools/plugins@v0.11.0 lists version 0.2.0, its plugin.json says 0.1.0']);
     expect(warningsOf({ products: [{ ...JSON.parse("{}"), release }], lab: [] })).toEqual([]);
+    // No version of its own: the listing's is the plugin's, nothing to warn about.
+    const listedOnly = readPluginRelease(PLUGINS_DIR, CONFIG, "stack", [], "x")!;
+    expect(warningsOf({ products: [{ ...JSON.parse("{}"), release: { ...listedOnly, listedVersion: "0.2.0" } }], lab: [] })).toEqual([]);
   });
 
   it("renders a typed module", () => {
@@ -555,7 +587,7 @@ describe("the whole sync", () => {
     expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "cl10n", "conversationjs", "dream-cli", "jira-sdlc", "jira-sdlc-web", "marketplace", "stack", "xstate-online-editor"]);
     expect(result.catalog.lab.map((project) => project.id)).toEqual(["sayit"]);
     expect(result.warnings).toEqual([]);
-    expect(readFileSync(result.out, "utf8")).toContain('"version": "0.9.4"');
+    expect(readFileSync(result.out, "utf8")).toContain('"version": "0.11.0"');
     // Unchanged on a second run: not written again, so a running dev server isn't reloaded.
     expect((await syncProducts({ root, fixtures: true })).written).toBe(false);
   });
@@ -577,7 +609,7 @@ describe("the whole sync", () => {
     expect(calls).toHaveLength(20);
     await syncProducts({ root, http, now: 1000 });
     expect(calls).toHaveLength(20);
-    expect(readFileSync(result.out, "utf8").split("\n")[0]).toContain("sdlctools/plugins@v0.10.0, npm, PyPI and GitHub");
+    expect(readFileSync(result.out, "utf8").split("\n")[0]).toContain("sdlctools/plugins@v0.11.0, npm, PyPI and GitHub");
   });
 
   it("fails, naming the URL, when a source can't be reached", async () => {
