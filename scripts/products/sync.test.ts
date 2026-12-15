@@ -560,7 +560,7 @@ describe("the whole sync", () => {
     for (const name of ["react", "core", "element", "server", "redact", "export"])
       answers[npmUrl(`@conversationjs/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `npm/conversationjs-${name}.json`)));
     for (const name of ["dream-cli", "cedit", "markdown-localization"]) answers[pypiUrl(name)] = new Uint8Array(readFileSync(join(FIXTURES, `pypi/${name}.json`)));
-    for (const name of ["cedit", "conversationjs", "xstate-online-editor"]) {
+    for (const name of ["cedit", "cl10n", "conversationjs", "xstate-online-editor"]) {
       answers[githubReleaseUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.release.json`)));
       answers[githubRepoUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.repo.json`)));
     }
@@ -568,9 +568,9 @@ describe("the whole sync", () => {
     const result = await syncProducts({ root, http, now: 0 });
     expect(result.out).toBe(join(root, "src/generated/products.ts"));
     expect(result.plugins?.from).toBe("download");
-    expect(calls).toHaveLength(16);
+    expect(calls).toHaveLength(18);
     await syncProducts({ root, http, now: 1000 });
-    expect(calls).toHaveLength(16);
+    expect(calls).toHaveLength(18);
     expect(readFileSync(result.out, "utf8").split("\n")[0]).toContain("sdlctools/plugins@v0.10.0, npm, PyPI and GitHub");
   });
 

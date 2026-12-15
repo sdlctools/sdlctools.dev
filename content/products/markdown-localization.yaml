@@ -1,5 +1,6 @@
-# The site's words about markdown-localization (its command and package are cl10n), from its README; its version is
-# read from PyPI (yarn sync). Its repository has tags but no GitHub releases, so no release.github.
+# The site's words about markdown-localization, the PyPI distribution of cl10n (its repository, command and package),
+# from its README; its version is read from PyPI, its latest release from GitHub (yarn sync). Its repository is
+# sdlctools/cl10n, where PyPI's links point: sdlctools/markdown-localization is another, older repository.
 name: markdown-localization
 family: libraries
 order: 4
@@ -44,7 +45,8 @@ code:
     cl10n render --langs he,ru
     cl10n status --langs he,ru
 links:
-  docs: https://github.com/sdlctools/markdown-localization/blob/main/cl10n/USERGUIDE.md
-  repo: https://github.com/sdlctools/markdown-localization
+  docs: https://github.com/sdlctools/cl10n/blob/main/cl10n/USERGUIDE.md
+  repo: https://github.com/sdlctools/cl10n
 release:
   pypi: markdown-localization
+  github: sdlctools/cl10n

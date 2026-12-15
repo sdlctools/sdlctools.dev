@@ -148,7 +148,7 @@ describe("a product's page (/products/:id)", () => {
     expect(screen.getByTestId("product-guide")).toHaveAttribute("href", "/blog/guides/cedit");
   });
 
-  it("markdown-localization: a library on PyPI, its command cl10n, its guide on GitHub", async () => {
+  it("markdown-localization: a library on PyPI, its repository and latest release cl10n's, its guide on GitHub", async () => {
     renderApp("/products/markdown-localization");
     await screen.findByTestId("product-markdown-localization");
     expect(productsByFamily().find((group) => group.family === "libraries")?.products.map((product) => product.id)).toContain("markdown-localization");
@@ -157,10 +157,12 @@ describe("a product's page (/products/:id)", () => {
     expect(release.getByText(">=3.11")).toBeInTheDocument();
     expect(release.getByText("MIT")).toBeInTheDocument();
     expect(screen.getByTestId("product-install")).toHaveTextContent("pipx install markdown-localization");
-    expect(screen.queryByTestId("product-github-release")).toBeNull();
+    expect(within(screen.getByTestId("product-github-release")).getByRole("link", { name: "sdlctools/cl10n v0.1.5" })).toHaveAttribute("href", "https://github.com/sdlctools/cl10n/releases/tag/v0.1.5");
     expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("cl10n plan");
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toContain("https://github.com/sdlctools/markdown-localization/blob/main/cl10n/USERGUIDE.md");
+    expect(hrefs).toContain("https://github.com/sdlctools/cl10n/blob/main/cl10n/USERGUIDE.md");
+    expect(hrefs).toContain("https://github.com/sdlctools/cl10n");
+    expect(hrefs.some((href) => href?.includes("sdlctools/markdown-localization"))).toBe(false);
     expect(hrefs).toContain("https://pypi.org/project/markdown-localization/");
   });
 
