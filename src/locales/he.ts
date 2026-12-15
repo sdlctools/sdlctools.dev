@@ -58,8 +58,7 @@ const he: typeof en = {
     home: "לדף הבית",
   },
   home: {
-    eyebrow: "sdlctools",
-    title: "נבנים על ידי סוכנים, בשביל סוכנים.",
+    title: { lead: "נבנים על ידי סוכנים", accent: "בשביל סוכנים" },
     illustration: "טרמינל, וסביבו שלושה סוכנים, תכנון, בנייה וסקירה, שעובדים במעגל.",
     primary: "למוצרים",
     secondary: "לסיפור",

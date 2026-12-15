@@ -17,14 +17,14 @@ import { SHOW_ABOUT } from "../main/siteNav";
 import { HeroIllustration } from "./HeroIllustration";
 import { BrandMark } from "../main/Wordmark";
 import { InLanguage } from "../shared/InLanguage";
-import { CardGrid, Eyebrow, LabCard, ProductCard, Section, Wrap } from "../site/parts";
+import { CardGrid, LabCard, ProductCard, Section, Wrap } from "../site/parts";
 import { tint } from "../site/style";
 import { Session } from "../site/Sessions";
 
 /** The hero's replayed session (`HERO_SESSION`), hidden for now: `true` brings it back, caption and link included. */
 const SHOW_HERO_SESSION: boolean = false;
 
-/** **The hero**: the claim (the page's `h1`), its illustration (`HeroIllustration`), the calls (the products; About's hidden for now: `SHOW_ABOUT`); then, when shown, a real session, wide, on the brand's glow. */
+/** **The hero**: the claim (the page's `h1`, its second line in the brand's colour), its illustration (`HeroIllustration`), the calls (the products; About's hidden for now: `SHOW_ABOUT`); then, when shown, a real session, wide, on the brand's glow. */
 const Hero = () => {
   const { t } = useTranslation();
   useOwnPageHeading();
@@ -45,14 +45,16 @@ const Hero = () => {
       <Wrap sx={{ pt: { xs: 7, md: 12 }, pb: { xs: 6, md: 10 } }}>
         <Box sx={{ display: "grid", gap: { xs: 5, md: 6 }, alignItems: "center", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" } }}>
           <Box sx={{ minWidth: 0 }}>
-            <Eyebrow>{t("home.eyebrow")}</Eyebrow>
             <Typography
               id="home-heading"
               component="h1"
               tabIndex={-1}
               sx={{ outline: "none", fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1.02, fontSize: { xs: "2.75rem", sm: "3.75rem", md: "4.5rem" }, textWrap: "balance" }}
             >
-              {t("home.title")}
+              {t("home.title.lead")}{" "}
+              <Box component="span" sx={{ display: "block", color: "primary.main" }}>
+                {t("home.title.accent")}
+              </Box>
             </Typography>
             <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1.5, mt: { xs: 3.5, md: 5 } }}>
               <Button component={RouterLink} to="/products" variant="contained" disableElevation size="large" data-testid="home-products-call">

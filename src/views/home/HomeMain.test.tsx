@@ -13,7 +13,8 @@ describe("the home page", () => {
 
   it("is the claim, its illustration, and the call to the products (About's hidden for now)", async () => {
     renderApp("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Built by agents, for agents.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Built by agents for agents");
+    expect(screen.getByTestId("home-hero")).not.toHaveTextContent("sdlctools");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("img", { name: "A terminal, and around it three agents, plan, build and review, working in a loop." })).toBe(screen.getByTestId("home-illustration"));
     expect(screen.getByTestId("home-hero")).not.toHaveTextContent("I build Claude Code plugins");
@@ -76,7 +77,7 @@ describe("the home page", () => {
   it("is in Hebrew under Hebrew, the products' own words marked as English", async () => {
     await i18n.changeLanguage("he");
     renderApp("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("נבנים על ידי סוכנים, בשביל סוכנים.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("נבנים על ידי סוכנים בשביל סוכנים");
     const card = within(screen.getByTestId("product-card-cedit"));
     expect(card.getByText(/Keeps local adaptations/).closest("[lang='en']")).not.toBeNull();
     // A Lab card's tagline and summary are one English run, so a right-to-left paragraph doesn't reorder them.

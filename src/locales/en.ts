@@ -70,8 +70,8 @@ const en = {
   },
   /** The home page (`views/home/HomeMain.tsx`). */
   home: {
-    eyebrow: "sdlctools",
-    title: "Built by agents, for agents.",
+    /** The hero's `h1`, in two lines: the second in the brand's colour. */
+    title: { lead: "Built by agents", accent: "for agents" },
     /** The hero's illustration, to a screen reader (`views/home/HeroIllustration.tsx`). */
     illustration: "A terminal, and around it three agents, plan, build and review, working in a loop.",
     primary: "See the products",
