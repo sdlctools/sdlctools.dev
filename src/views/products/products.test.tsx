@@ -136,6 +136,19 @@ describe("a product's page (/products/:id)", () => {
     expect(screen.queryByTestId("product-version")).toBeNull();
   });
 
+  it("xstate-online-editor: a library with no release, nothing to install, its running editor and its repository", async () => {
+    renderApp("/products/xstate-online-editor");
+    await screen.findByTestId("product-xstate-online-editor");
+    expect(screen.getByRole("heading", { level: 1, name: "xstate-online-editor" })).toBeInTheDocument();
+    expect(productsByFamily().find((group) => group.family === "libraries")?.products.map((product) => product.id)).toContain("xstate-online-editor");
+    expect(screen.getByTestId("product-no-release")).toHaveTextContent("No versioned release");
+    expect(screen.queryByTestId("product-install")).toBeNull();
+    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(hrefs).toContain("https://sdlctools.github.io/xstate-online-editor/");
+    expect(hrefs).toContain("https://github.com/sdlctools/xstate-online-editor");
+    expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("yarn local");
+  });
+
   it("is in Hebrew under Hebrew: the chrome translated, the product's words marked as English", async () => {
     await i18n.changeLanguage("he");
     renderApp("/products/dream-cli");

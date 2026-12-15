@@ -1,0 +1,42 @@
+# The site's words about xstate-online-editor, from its README. It is never published to a registry (its package is
+# private), so it has no release: the page links to the running editor and the repository.
+name: xstate-online-editor
+family: libraries
+order: 3
+accent: 5
+tagline: XState machines written, drawn and simulated in the browser.
+summary: >-
+  A project is a folder of TypeScript files whose main.ts exports the machine. The editor writes it in Monaco, draws
+  it as a statechart laid out by ELK, as a Map and as a Linear view, and runs it in a simulator seen from any of its
+  actors. Projects live in the browser, or, run locally, in a folder on disk. A spike.
+why:
+  - >-
+    It is the design tool of agentic-state, the coming product that executes such machines on a server: the machines
+    are written and simulated here, and executed there.
+  - >-
+    Run locally, the editor keeps its projects in a folder on disk, where any editor or a coding assistant can work
+    on them too, and when one of a project's files changes on disk, the open project reloads.
+how:
+  - title: Write
+    text: >-
+      Monaco, with TypeScript across the project's files and XState's own types. The project's entry, main.ts,
+      exports the machine.
+  - title: Draw
+    text: The statechart laid out by ELK in the Graph view, the Map, and the Linear view.
+  - title: Simulate
+    text: >-
+      Run the machine from any of its actors (the actor picker), its controls grouped by the events' namespaces.
+  - title: Keep
+    text: >-
+      Clone a shipped example into the browser (IndexedDB), or into a folder on disk with yarn local. Projects live
+      in folders, as on disk, and a project moves between the browser and the disk as it is.
+code:
+  language: bash
+  text: |
+    git clone https://github.com/sdlctools/xstate-online-editor.git
+    cd xstate-online-editor
+    yarn
+    yarn local    # http://127.0.0.1:8892, projects in ./local-projects/
+links:
+  site: https://sdlctools.github.io/xstate-online-editor/
+  repo: https://github.com/sdlctools/xstate-online-editor
