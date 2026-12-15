@@ -185,9 +185,8 @@ const he: typeof en = {
     label: "שיחה מוקלטת: {{title}}",
     play: "הפעלה",
     pause: "השהיה",
-    restart: "הפעלה מחדש",
-    back: "{{count}} שניות אחורה",
-    forward: "{{count}} שניות קדימה",
+    toStart: "להתחלה",
+    toEnd: "לסוף",
   },
   site: {
     copy: "העתקה",

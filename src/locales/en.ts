@@ -201,9 +201,8 @@ const en = {
     label: "Recorded session: {{title}}",
     play: "Play",
     pause: "Pause",
-    restart: "Play again",
-    back: "Back {{count}} seconds",
-    forward: "Forward {{count}} seconds",
+    toStart: "To the start",
+    toEnd: "To the end",
   },
   /** The site's shared words (`views/site/parts.tsx`). */
   site: {

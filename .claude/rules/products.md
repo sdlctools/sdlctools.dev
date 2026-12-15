@@ -103,7 +103,7 @@ The home page's hero replays `HERO_SESSION` (`src/data/sessions.ts`): jira-sdlc'
 Copies of the sdlctools-marketplace site's masked, reviewed logs (its `content/sessions/`, byte for byte); no other
 log is used, and none is masked here. `docs/sessions-review.md` is that review. `src/data/sessions.ts` loads each as a
 `?raw` chunk, once. The player (`views/site/SessionPlayer.tsx`): `useTranscriptPlayer` and `Terminal` from
-`@conversationjs/react` 0.1.6 (the library's `TranscriptPlayer` has no seek buttons, and its extra ones only come after
-play), `scrollback` on, twice as fast as recorded, played once; its title bar's buttons are the site's: play again,
-back 5 seconds, play or pause, forward 5 seconds (`SEEK_STEP_SECONDS`, as watched), each step disabled at its end; its
+`@conversationjs/react` 0.1.6 (the library's `TranscriptPlayer` has no to-the-end button, and its extra ones only come after
+play), `scrollback` on, twice as fast as recorded, played once; its title bar's buttons are the site's: `<<` to the
+start, play or pause, `>>` to the end (paused, the whole session shown), each disabled where it already is; its
 `--cvj-*` colours from the palette, left to right.
