@@ -54,13 +54,12 @@ describe("the home page", () => {
     expect(LAB.map((project) => [project.id, project.stage])).toEqual([["sayit", "proof-of-concept"]]);
   });
 
-  it("shows a Lab project a family names in that family, still marked Lab with its stage", () => {
+  it("shows the jira-sdlc web app among the web platforms, released: a link to its page, its GitHub release's version", () => {
     renderApp("/");
-    const card = within(within(screen.getByTestId("home-family-web")).getByTestId("lab-card-jira-sdlc-web"));
-    expect(card.getByText("Lab")).toBeInTheDocument();
-    expect(card.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
-    expect(card.getByRole("link", { name: "Repository" })).toHaveAttribute("href", "https://github.com/sdlctools/jira-sdlc");
-    expect(card.queryByRole("link", { name: "jira-sdlc web app" })).toBeNull();
+    const card = within(within(screen.getByTestId("home-family-web")).getByTestId("product-card-jira-sdlc-web"));
+    expect(card.getByRole("link", { name: "jira-sdlc web app" })).toHaveAttribute("href", "/products/jira-sdlc-web");
+    expect(card.getByTestId("product-card-jira-sdlc-web-version")).toHaveTextContent(/^v0\.1\.0$/);
+    expect(card.queryByText("Lab")).toBeNull();
   });
 
   it("has the maker in a line (no link to the hidden About), and the latest published articles, never a draft", () => {
@@ -80,9 +79,7 @@ describe("the home page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("נבנים על ידי סוכנים בשביל סוכנים");
     const card = within(screen.getByTestId("product-card-cedit"));
     expect(card.getByText(/Keeps local adaptations/).closest("[lang='en']")).not.toBeNull();
-    // A Lab card's tagline and summary are one English run, so a right-to-left paragraph doesn't reorder them.
-    const lab = within(screen.getByTestId("lab-card-jira-sdlc-web")).getByText(/^The control plane for every jira-sdlc project\. A read model/);
-    expect(lab).toHaveAttribute("lang", "en");
+    expect(within(screen.getByTestId("product-card-jira-sdlc-web")).getByText(/^The control plane for every jira-sdlc project\./).closest("[lang='en']")).not.toBeNull();
   });
 
   it("has one h1, no skipped heading level, and passes axe's page rules", async () => {

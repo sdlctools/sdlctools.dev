@@ -44,8 +44,8 @@ src/data/products.ts                PRODUCTS (by family, then order), LAB (the L
   skills' frontmatter; npm's, PyPI's and GitHub's answers, GitHub's as `github/<owner>-<name>.release.json` and
   `.repo.json`) into `src/generated/products.fixtures.ts`; under Vitest, `vite.config.ts` resolves
   `generated/products` to it. So the tests' versions are the fixtures' (jira-sdlc 0.9.4, stack 0.1.0,
-  @conversationjs/* 0.1.6, dream-cli 0.1.0, cedit 0.3.6, cl10n 0.1.5 (PyPI's markdown-localization), xstate-online-editor v0.1.1 on
-  GitHub) and don't move when a package is released. Refresh a fixture by hand when its shape changes, not to chase a version.
+  @conversationjs/* 0.1.6, dream-cli 0.1.0, cedit 0.3.6, cl10n 0.1.5 (PyPI's markdown-localization), xstate-online-editor v0.1.1 and
+  the jira-sdlc web app v0.1.0 (sdlctools/jira-sdlc's release) on GitHub) and don't move when a package is released. Refresh a fixture by hand when its shape changes, not to chase a version.
 - `scripts/products/sync.test.ts` (the `scripts` test group, plain Node) covers each source, the cache, and every
   failure, from fixtures and scratch folders.
 
@@ -56,7 +56,7 @@ The file's name is the product's id and address (`/products/<id>`), kebab-case. 
 | Key | Released product | Lab card | What |
 | --- | --- | --- | --- |
 | `name` | required | required | As shown, in English |
-| `family` | `web` (web platforms), `javascript` (JS/TS libraries), `python` (Python packages), `plugins` (Claude Code plugins), `skills` (coding assistants skills) | `lab`, or a product family | Its group, its section: what it is. Where it is published shows as its version's badge (`npm \| v0.1.6`, `PyPI \| v0.3.6`), from its release, never written by hand. A file with a `stage` (or `family: lab`) is a Lab card, with no page: in the Lab's own section, or in a family's when it names one (the jira-sdlc web app among the web platforms), marked Lab and its stage there too |
+| `family` | `web` (web platforms), `javascript` (JS/TS libraries), `python` (Python packages), `plugins` (Claude Code plugins), `skills` (coding assistants skills) | `lab`, or a product family | Its group, its section: what it is. Where it is published shows as its version's badge (`npm \| v0.1.6`, `PyPI \| v0.3.6`), from its release, never written by hand. A file with a `stage` (or `family: lab`) is a Lab card, with no page: in the Lab's own section, or in a family's when it names one (as the jira-sdlc web app was among the web platforms until its release), marked Lab and its stage there too |
 | `order` | required | required | Its place in its family (0–999), then by name |
 | `accent` | required | required | A theme series colour, 0–7: the product's own accent (decoration and large text only) |
 | `tags` | optional | — | Short kebab-case marks, shown as written on its card (beside the version) and in its hero: `[claude]` on the Claude Code plugins, `[marketplace]` on the marketplace. A card with no version shows its tags alone, and its family's name only when it has no tags either |

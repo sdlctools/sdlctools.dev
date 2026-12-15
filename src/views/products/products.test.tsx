@@ -33,16 +33,14 @@ describe("the products page (/products)", () => {
       expect(section.getAllByRole("listitem")).toHaveLength(products.length + lab.length);
       for (const product of products) expect(section.getByRole("link", { name: product.name })).toHaveAttribute("href", `/products/${product.id}`);
     }
-    // Each section's products in their order (a link each), then a Lab card placed there: the jira-sdlc web app among
-    // the web platforms, no page of its own, marked Lab and in development.
+    // Each section's products in their order, a link each.
     const linksOf = (family: string) => within(screen.getByTestId(`products-family-${family}`)).getAllByRole("link").map((link) => link.getAttribute("href"));
     const web = within(screen.getByTestId("products-family-web"));
     expect(web.getByRole("heading", { level: 2, name: "Web platforms" })).toBeInTheDocument();
     // No count over a section: its name, its line, its cards.
     expect(screen.queryByText(/^\d+ products?$/)).toBeNull();
-    expect(linksOf("web").filter((href) => href?.startsWith("/"))).toEqual([]);
-    expect(within(web.getByTestId("lab-card-jira-sdlc-web")).getByText("Lab")).toBeInTheDocument();
-    expect(web.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
+    expect(linksOf("web")).toEqual(["/products/jira-sdlc-web"]);
+    expect(web.queryByText("Lab")).toBeNull();
     expect(linksOf("javascript")).toEqual(["/products/conversationjs", "/products/xstate-online-editor"]);
     expect(linksOf("python")).toEqual(["/products/cedit", "/products/cl10n", "/products/dream-cli"]);
     expect(linksOf("plugins")).toEqual(["/products/jira-sdlc", "/products/stack"]);
@@ -216,6 +214,22 @@ describe("a product's page (/products/:id)", () => {
     expect(hrefs).toContain("https://sdlctools.github.io/xstate-online-editor/");
     expect(hrefs).toContain("https://github.com/sdlctools/xstate-online-editor");
     expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("yarn local");
+  });
+
+  it("the jira-sdlc web app: released with the platform, its version the platform's latest GitHub release", async () => {
+    renderApp("/products/jira-sdlc-web");
+    await screen.findByTestId("product-jira-sdlc-web");
+    expect(screen.getByRole("heading", { level: 1, name: "jira-sdlc web app" })).toBeInTheDocument();
+    expect(productsByFamily().find((group) => group.family === "web")?.products.map((product) => product.id)).toEqual(["jira-sdlc-web"]);
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.0");
+    expect(within(screen.getByTestId("product-tags")).getByText("Apache-2.0")).toBeInTheDocument();
+    const github = within(screen.getByTestId("product-github-release"));
+    expect(github.getByRole("link", { name: "sdlctools/jira-sdlc v0.1.0" })).toHaveAttribute("href", "https://github.com/sdlctools/jira-sdlc/releases/tag/v0.1.0");
+    expect(github.getByText("2026-12-15").closest("time")).toHaveAttribute("datetime", "2026-12-15");
+    expect(screen.queryByTestId("product-no-release")).toBeNull();
+    expect(screen.queryByTestId("product-install")).toBeNull();
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toContain("https://github.com/sdlctools/jira-sdlc");
+    expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("git clone --recurse-submodules https://github.com/sdlctools/jira-sdlc.git");
   });
 
   it("is in Hebrew under Hebrew: the chrome translated, the product's words marked as English", async () => {

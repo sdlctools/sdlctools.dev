@@ -1,13 +1,47 @@
-# A Lab card in the Web platforms section, in development: no release yet. Its link is the parent repository,
-# sdlctools/jira-sdlc, not the app's own (jira-sdlc-web).
+# The jira-sdlc web app, released with the jira-sdlc platform (sdlctools/jira-sdlc: the plugin and the app as
+# submodules, pinned at releases that go together). Its words come from the platform's README and the app's own
+# (sdlctools/jira-sdlc-web); its release is the platform's latest GitHub release (yarn sync), the repository a reader
+# clones to run the app.
 name: jira-sdlc web app
 family: web
-stage: in-development
 order: 1
 accent: 0
 tagline: The control plane for every jira-sdlc project.
 summary: >-
   A read model and a launcher: Jira and git stay the system of record. It syncs them, profiles the sessions'
   transcripts (tokens, turns and tools per skill run), and shows every managed project together.
+why:
+  - >-
+    You describe a feature; jira-sdlc plans it into Jira issues, gives each issue its own git branch, worktree and
+    running copy of the app, has Claude implement the issues side by side, reviews the set, and lands it, one merge
+    decision for all of its pull requests.
+  - >-
+    Jira and git stay the system of record; the web app shows every project jira-sdlc manages, onboards new ones, and
+    starts and follows skill runs from the browser. Every service listens on loopback only.
+how:
+  - title: Start
+    text: >-
+      ./stack start checks what it needs first, then brings up Postgres, the venv and the migrations, then the API,
+      Dagster and the frontend, at http://127.0.0.1:8790.
+  - title: Register a project
+    text: >-
+      Point it at your repository's checkout. Its Setup tab is the onboarding: the project's jira-sdlc settings
+      (.jst/), its credentials (written through the app, never shown), and the healthcheck's rows as a checklist, then
+      its stack, so every issue's worktree gets its own running copy of your app.
+  - title: Sync
+    text: >-
+      Dagster schedules keep the data current: git, Jira (and Jira in full, nightly), and the sessions' transcripts,
+      with tokens, turns and tools per skill run.
+  - title: Run
+    text: Start skill runs from the browser and follow them, across every project it manages.
+code:
+  language: bash
+  text: |
+    git clone --recurse-submodules https://github.com/sdlctools/jira-sdlc.git
+    cd jira-sdlc
+    (cd jira-sdlc-web/frontend && yarn)   # once: the frontend's packages
+    ./stack start                         # Postgres, the venv, migrations, then the API, Dagster and the frontend
 links:
   repo: https://github.com/sdlctools/jira-sdlc
+release:
+  github: sdlctools/jira-sdlc

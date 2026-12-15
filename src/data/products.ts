@@ -20,7 +20,7 @@ export const LAB: readonly LabProject[] = CATALOG.lab.filter((project) => projec
 /**
  * The Lab's own section, hidden for now on the home and products pages (its one project, sayit, is private):
  * `true` brings it back. Its cards stay in the data (`LAB`, `content/products/`); a Lab card placed in a family's
- * section (the jira-sdlc web app) is shown there either way.
+ * section (a `stage` and a product `family`) is shown there either way.
  */
 export const SHOW_LAB: boolean = false;
 

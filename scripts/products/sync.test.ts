@@ -552,9 +552,8 @@ describe("the whole sync", () => {
     expect(calls).toEqual([]);
     expect(result.out).toBe(join(root, "src/generated/products.fixtures.ts"));
     expect(result.written).toBe(true);
-    expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "cl10n", "conversationjs", "dream-cli", "jira-sdlc", "marketplace", "stack", "xstate-online-editor"]);
-    expect(result.catalog.lab.map((project) => project.id)).toEqual(["jira-sdlc-web", "sayit"]);
-    expect(result.catalog.lab.find((project) => project.id === "jira-sdlc-web")?.family).toBe("web");
+    expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "cl10n", "conversationjs", "dream-cli", "jira-sdlc", "jira-sdlc-web", "marketplace", "stack", "xstate-online-editor"]);
+    expect(result.catalog.lab.map((project) => project.id)).toEqual(["sayit"]);
     expect(result.warnings).toEqual([]);
     expect(readFileSync(result.out, "utf8")).toContain('"version": "0.9.4"');
     // Unchanged on a second run: not written again, so a running dev server isn't reloaded.
@@ -567,7 +566,7 @@ describe("the whole sync", () => {
     for (const name of ["react", "core", "element", "server", "redact", "export"])
       answers[npmUrl(`@conversationjs/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `npm/conversationjs-${name}.json`)));
     for (const name of ["dream-cli", "cedit", "markdown-localization"]) answers[pypiUrl(name)] = new Uint8Array(readFileSync(join(FIXTURES, `pypi/${name}.json`)));
-    for (const name of ["cedit", "cl10n", "conversationjs", "xstate-online-editor"]) {
+    for (const name of ["cedit", "cl10n", "conversationjs", "jira-sdlc", "xstate-online-editor"]) {
       answers[githubReleaseUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.release.json`)));
       answers[githubRepoUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.repo.json`)));
     }
@@ -575,9 +574,9 @@ describe("the whole sync", () => {
     const result = await syncProducts({ root, http, now: 0 });
     expect(result.out).toBe(join(root, "src/generated/products.ts"));
     expect(result.plugins?.from).toBe("download");
-    expect(calls).toHaveLength(18);
+    expect(calls).toHaveLength(20);
     await syncProducts({ root, http, now: 1000 });
-    expect(calls).toHaveLength(18);
+    expect(calls).toHaveLength(20);
     expect(readFileSync(result.out, "utf8").split("\n")[0]).toContain("sdlctools/plugins@v0.10.0, npm, PyPI and GitHub");
   });
 
