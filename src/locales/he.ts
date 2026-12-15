@@ -186,6 +186,8 @@ const he: typeof en = {
     play: "הפעלה",
     pause: "השהיה",
     restart: "הפעלה מחדש",
+    back: "{{count}} שניות אחורה",
+    forward: "{{count}} שניות קדימה",
   },
   site: {
     copy: "העתקה",

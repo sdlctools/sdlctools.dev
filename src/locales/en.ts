@@ -202,6 +202,8 @@ const en = {
     play: "Play",
     pause: "Pause",
     restart: "Play again",
+    back: "Back {{count}} seconds",
+    forward: "Forward {{count}} seconds",
   },
   /** The site's shared words (`views/site/parts.tsx`). */
   site: {
