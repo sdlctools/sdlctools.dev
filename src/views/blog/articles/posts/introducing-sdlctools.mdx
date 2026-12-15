@@ -16,21 +16,22 @@ The caption is meant literally, both ways.
 
 **Built by agents.** I describe the work; Claude Code sessions plan it, implement it and review it, with my own tools. A request becomes a Jira issue and a git worktree, an agent implements it there and opens the pull request, and another agent reviews it. What stays mine is what should stay human: deciding what to build, answering what is genuinely ambiguous, and the merge.
 
-The replay on the [home page](/) is one of those runs, recorded and replayed as it happened: jira-sdlc's assigner planning issue CVJ-106 on the conversationjs repository. The executor then implemented it in the issue's worktree and opened pull request #44; the reviewer approved it and left the merge to me. All three runs are on [jira-sdlc's page](/products/jira-sdlc).
+One of those runs is recorded and replayed as it happened: jira-sdlc's assigner planning issue CVJ-106 on the conversationjs repository. The executor then implemented it in the issue's worktree and opened pull request #44; the reviewer approved it and left the merge to me. All three runs play on [jira-sdlc's page](/products/jira-sdlc).
 
-**For agents.** Everything here is for work done with a coding agent: plugins an agent runs, a library that replays what an agent did, a tool that turns an agent's past sessions into memory, skills an agent reads. They are what I needed to get the work above done, and they are made to be used by others.
+**For agents.** Everything here is for work done with a coding agent: plugins an agent runs, a library that replays what an agent did, a tool that turns an agent's past sessions into memory, another that keeps the Markdown agents read in step with upstream. They are what I needed to get the work above done, and they are made to be used by others.
 
 ## The products
 
-- **Platform.** [jira-sdlc](/products/jira-sdlc) plans Jira work into issues and git worktrees, implements each piece in parallel and reviews the set. [stack](/products/stack) gives a project a `./stack`, so every checkout runs its own instance of the app. Both are Claude Code plugins in the [sdlctools marketplace](/products/marketplace).
-- **Libraries.** [conversationjs](/products/conversationjs) replays Claude Code session logs as a live terminal in the browser; every session on this site plays in it. [dream-cli](/products/dream-cli) reads a directory's sessions and proposes memory notes, each with quoted evidence.
+- **Platform.** [jira-sdlc](/products/jira-sdlc) plans Jira work into issues and git worktrees, implements each piece in parallel and reviews the set. It is a Claude Code plugin in the [sdlctools marketplace](/products/marketplace).
+- **Libraries.** [conversationjs](/products/conversationjs) replays Claude Code session logs as a live terminal in the browser; every session on this site plays in it. [dream-cli](/products/dream-cli) reads a directory's sessions and proposes memory notes, each with quoted evidence. [xstate-online-editor](/products/xstate-online-editor) writes, draws and simulates XState machines in the browser, or in a folder on disk; a spike for now.
 - **Tools.** [cedit](/products/cedit) keeps local adaptations of vendored Markdown alive across upstream updates.
+- **Skills.** [stack](/products/stack) is a Claude Code plugin whose two skills survey a project and build its `./stack`, so every checkout runs its own instance of the app. The [sdlctools marketplace](/products/marketplace) is the plugins' catalogue: each plugin's page, and each skill's with a recorded session replayed.
 
-Each product's page says what it is, why it exists, how it works and how to install it, and links to its own site, docs and repository. The versions shown there are read from where each product is released (the plugins' repository, npm, PyPI) every time this site is built.
+Each product's page says what it is, why it exists, how it works and how to install it, and links to its own site, docs and repository. The versions shown there are read from where each product is released (the plugins' repository, npm, PyPI, GitHub releases) every time this site is built.
 
 ## The Lab
 
-Some work isn't ready to be called a product. The Lab, on the [products page](/products), shows it as it is: sayit, a proof of concept that reads an agent's last message aloud, and the jira-sdlc web app, the control plane for every jira-sdlc project, private for now.
+Some work isn't ready to be called a product. The Lab, on the [products page](/products), shows it as it is: sayit, a proof of concept that reads an agent's last message aloud, and the jira-sdlc web app, the control plane for every jira-sdlc project, in development in [its repository](https://github.com/sdlctools/jira-sdlc-web).
 
 ## What comes next
 
