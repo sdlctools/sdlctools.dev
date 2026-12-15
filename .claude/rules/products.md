@@ -44,7 +44,7 @@ src/data/products.ts                PRODUCTS (by family, then order), LAB (the L
   skills' frontmatter; npm's, PyPI's and GitHub's answers, GitHub's as `github/<owner>-<name>.release.json` and
   `.repo.json`) into `src/generated/products.fixtures.ts`; under Vitest, `vite.config.ts` resolves
   `generated/products` to it. So the tests' versions are the fixtures' (jira-sdlc 0.9.4, stack 0.1.0,
-  @conversationjs/* 0.1.6, dream-cli 0.1.0, cedit 0.3.6, markdown-localization 0.1.5, xstate-online-editor v0.1.1 on
+  @conversationjs/* 0.1.6, dream-cli 0.1.0, cedit 0.3.6, cl10n 0.1.5 (PyPI's markdown-localization), xstate-online-editor v0.1.1 on
   GitHub) and don't move when a package is released. Refresh a fixture by hand when its shape changes, not to chase a version.
 - `scripts/products/sync.test.ts` (the `scripts` test group, plain Node) covers each source, the cache, and every
   failure, from fixtures and scratch folders.

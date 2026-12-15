@@ -148,10 +148,11 @@ describe("a product's page (/products/:id)", () => {
     expect(screen.getByTestId("product-guide")).toHaveAttribute("href", "/blog/guides/cedit");
   });
 
-  it("markdown-localization: a library on PyPI, its repository and latest release cl10n's, its guide on GitHub", async () => {
-    renderApp("/products/markdown-localization");
-    await screen.findByTestId("product-markdown-localization");
-    expect(productsByFamily().find((group) => group.family === "libraries")?.products.map((product) => product.id)).toContain("markdown-localization");
+  it("cl10n: a library on PyPI as markdown-localization, its latest GitHub release beside it, its guide on GitHub", async () => {
+    renderApp("/products/cl10n");
+    await screen.findByTestId("product-cl10n");
+    expect(screen.getByRole("heading", { level: 1, name: "cl10n" })).toBeInTheDocument();
+    expect(productsByFamily().find((group) => group.family === "libraries")?.products.map((product) => product.id)).toContain("cl10n");
     expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.5");
     const release = within(screen.getByTestId("product-release"));
     expect(release.getByText(">=3.11")).toBeInTheDocument();
