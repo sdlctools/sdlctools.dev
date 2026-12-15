@@ -55,8 +55,10 @@ DEPLOY_TARGET=gh VITE_SITE_URL=https://sdlctools.dev yarn build:static && yarn c
 yarn theme:bootstrap <id>   # a new theme from a registered one
 ```
 
-Before calling a change done: `yarn test:run`, `yarn lint` and `yarn build`; after a change to the Blog or the build,
-`yarn check:blog-build`; after a change to the head or anything a static page renders, the static build and its check.
+After each change, only its own tests (`yarn test:run <its test files>`, or `yarn test:run --changed`), then a local
+commit. The whole suite comes at the end of the round, before a push: `yarn test:run`, `yarn lint` and `yarn build`;
+after a change to the Blog or the build, `yarn check:blog-build`; after a change to the head or anything a static page
+renders, the static build and its check. (The workspace's `AGENTS.md`, *Working*, is the rule.)
 
 ## Where the detail is
 
@@ -109,4 +111,5 @@ light, English and Hebrew; collect console errors as well as screenshots. Stop t
 
 ## Git
 
-Repo `sdlctools/sdlctools.dev` (private for now), branch `main`. Commit and push only when asked.
+Repo `sdlctools/sdlctools.dev` (private for now), branch `main`. Commit each change locally once its tests pass; push
+only when asked.
