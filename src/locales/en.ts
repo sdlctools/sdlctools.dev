@@ -112,10 +112,10 @@ const en = {
       skills: "Skills",
     },
     familyText: {
-      platform: "Claude Code plugins that run the work, and their catalogue.",
+      platform: "Claude Code plugins that run the work.",
       libraries: "Packages to build on, and what they make of an agent's sessions.",
       tools: "Command-line tools for the files agents read.",
-      skills: "Agent Skills, one folder each.",
+      skills: "Agent Skills, one folder each, and the plugins' catalogue.",
     },
   },
   /** The Lab: early or unreleased work, a card each, no page. */

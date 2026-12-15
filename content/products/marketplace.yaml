@@ -1,7 +1,7 @@
 # The site's words about the marketplace site. It has no release of its own: it is a live site.
 name: sdlctools marketplace
-family: platform
-order: 3
+family: skills
+order: 2
 accent: 4
 tagline: The plugins' catalogue, with every skill's recorded session replayed.
 summary: >-
