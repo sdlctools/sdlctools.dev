@@ -1,8 +1,8 @@
 # The site's words about cl10n, from its README; its version is read from PyPI, where its distribution is named
 # markdown-localization, and its latest release from GitHub, sdlctools/cl10n (yarn sync).
 name: cl10n
-family: libraries
-order: 4
+family: tools
+order: 2
 accent: 7
 tagline: Keeps translated mirrors of a Markdown corpus up to date, one changed paragraph at a time.
 summary: >-

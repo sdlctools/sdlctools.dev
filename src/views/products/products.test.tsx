@@ -152,7 +152,7 @@ describe("a product's page (/products/:id)", () => {
     renderApp("/products/cl10n");
     await screen.findByTestId("product-cl10n");
     expect(screen.getByRole("heading", { level: 1, name: "cl10n" })).toBeInTheDocument();
-    expect(productsByFamily().find((group) => group.family === "libraries")?.products.map((product) => product.id)).toContain("cl10n");
+    expect(productsByFamily().find((group) => group.family === "tools")?.products.map((product) => product.id)).toEqual(["cedit", "cl10n"]);
     expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.5");
     const release = within(screen.getByTestId("product-release"));
     expect(release.getByText(">=3.11")).toBeInTheDocument();
