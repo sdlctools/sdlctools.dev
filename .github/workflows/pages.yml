@@ -37,7 +37,6 @@ jobs:
       # The site is served at the domain's root.
       BASE_PATH: /
       DEPLOY_TARGET: gh
-      VITE_SITE_URL: https://sdlctools.dev
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -58,12 +57,17 @@ jobs:
       - name: Test
         run: yarn test:run
 
+      # The site's address only where the pages are built and checked: the tests run without one
+      # ("No site address in the tests: nothing absolute"), so a job-wide VITE_SITE_URL failed them.
       - name: Build the static site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VITE_SITE_URL: https://sdlctools.dev
         run: yarn build:static
 
       - name: Check the built pages
+        env:
+          VITE_SITE_URL: https://sdlctools.dev
         run: yarn check:static-build && yarn check:blog-build
 
       - name: Configure Pages
