@@ -18,6 +18,7 @@ import {
   getJson,
   githubReleaseUrl,
   githubRepoUrl,
+  headersFor,
   npmUrl,
   pypiUrl,
   readConfig,
@@ -239,6 +240,20 @@ tags: [claude]`),
       expect.stringMatching(/a\.yaml: unknown key "x"/),
       expect.stringMatching(/b\.yaml: unknown key "y"/),
     ]);
+  });
+});
+
+describe("fetching", () => {
+  it("sends GITHUB_TOKEN to GitHub's API only, and nothing without one", () => {
+    const env = { GITHUB_TOKEN: "test-token" };
+    expect(headersFor(githubReleaseUrl("sdlctools/cedit"), env)).toEqual({ accept: "application/json, application/octet-stream", authorization: "Bearer test-token" });
+    expect(headersFor(githubRepoUrl("sdlctools/cedit"), env).authorization).toBe("Bearer test-token");
+    expect(headersFor(npmUrl("@conversationjs/react"), env).authorization).toBeUndefined();
+    expect(headersFor(pypiUrl("cedit"), env).authorization).toBeUndefined();
+    expect(headersFor("https://codeload.github.com/sdlctools/plugins/tar.gz/refs/tags/v0.11.0", env).authorization).toBeUndefined();
+    expect(headersFor("https://api.github.com.evil.example/x", env).authorization).toBeUndefined();
+    expect(headersFor(githubReleaseUrl("sdlctools/cedit"), {}).authorization).toBeUndefined();
+    expect(headersFor(githubReleaseUrl("sdlctools/cedit"), { GITHUB_TOKEN: " " }).authorization).toBeUndefined();
   });
 });
 

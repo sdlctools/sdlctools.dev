@@ -147,6 +147,7 @@ always safe.
 
 GitHub Pages at the custom domain `sdlctools.dev`: `public/CNAME` ships the name, the site is at the domain's root
 (`BASE_PATH` unset or `/`), and `.github/workflows/pages.yml` builds with `DEPLOY_TARGET=gh` and
-`VITE_SITE_URL=https://sdlctools.dev`, then runs `check:static-build` and `check:blog-build` before deploying. Locally:
+`VITE_SITE_URL=https://sdlctools.dev` (and the workflow's `GITHUB_TOKEN` for the sync's GitHub API calls, `headersFor`),
+then runs `check:static-build` and `check:blog-build` before deploying. Locally:
 `DEPLOY_TARGET=gh VITE_SITE_URL=https://sdlctools.dev yarn build:static && yarn check:static-build`.
 

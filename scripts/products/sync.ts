@@ -91,10 +91,21 @@ export const readConfig = (file: string): SyncConfig => {
 /** Fetches a URL's bytes, or throws a `SyncError` naming it. The sync's own is `fetch`; a test passes its own. */
 export type Http = (url: string) => Promise<Uint8Array>;
 
+/**
+ * The headers for a URL: GitHub's API with `GITHUB_TOKEN` when it is set (the Pages workflow's own token: 1,000 calls
+ * an hour for the repository, where a runner's shared address may have spent the 60 an anonymous caller gets). The
+ * token goes to api.github.com only, never to another host.
+ */
+export const headersFor = (url: string, env: Record<string, string | undefined> = process.env): Record<string, string> => {
+  const token = env.GITHUB_TOKEN?.trim();
+  const github = url.startsWith("https://api.github.com/");
+  return { accept: "application/json, application/octet-stream", ...(github && token ? { authorization: `Bearer ${token}` } : {}) };
+};
+
 export const httpGet: Http = async (url) => {
   let response: Response;
   try {
-    response = await fetch(url, { redirect: "follow", headers: { accept: "application/json, application/octet-stream" } });
+    response = await fetch(url, { redirect: "follow", headers: headersFor(url) });
   } catch (error) {
     throw new SyncError([`${url}: ${(error as Error).message} (no network? the sync reads released facts at build time)`]);
   }
@@ -104,7 +115,7 @@ export const httpGet: Http = async (url) => {
 
 export const npmUrl = (name: string): string => `https://registry.npmjs.org/${name}/latest`;
 export const pypiUrl = (name: string): string => `https://pypi.org/pypi/${name}/json`;
-/** GitHub's API, without a token (60 calls an hour; the cache asks once a day): a repository's latest release, and the repository. */
+/** GitHub's API, without a token unless GITHUB_TOKEN is set (`headersFor`; 60 calls an hour without; the cache asks once a day): a repository's latest release, and the repository. */
 export const githubReleaseUrl = (repo: string): string => `https://api.github.com/repos/${repo}/releases/latest`;
 export const githubRepoUrl = (repo: string): string => `https://api.github.com/repos/${repo}`;
 export const tarballUrl = (config: SyncConfig): string =>
