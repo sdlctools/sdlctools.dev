@@ -15,7 +15,7 @@ import { monospaceOf } from "../../design-system/theme";
 import { licenseOf, packageLicenseOf, productById, versionOf, type Product } from "../../data/products";
 import { useOwnPageHeading } from "../main/pageTitle";
 import NotFoundMain from "../main/NotFoundMain";
-import { CommandBox, En, Eyebrow, Section, Tag, Wrap } from "../site/parts";
+import { CommandBox, En, Eyebrow, Section, Tag, VersionBadge, Wrap } from "../site/parts";
 import { accentOf, tint } from "../site/style";
 import { SessionTabs } from "../site/Sessions";
 import { GithubReleaseFacts, ReleaseFacts } from "./ReleaseFacts";
@@ -63,7 +63,7 @@ const Hero = ({ product }: { product: Product }) => {
               <En>{tag}</En>
             </Tag>
           ))}
-          {version !== undefined && <Tag testId="product-version">v{version}</Tag>}
+          {version !== undefined && <VersionBadge product={product} testId="product-version" />}
           {license !== undefined && <Tag>{license}</Tag>}
         </Stack>
         {product.links.length > 0 && (

@@ -67,7 +67,7 @@ const write = (root: string, path: string, text: string) => {
 };
 
 /** A released product's file: every required key, plus `extra` lines. */
-const released = (extra = "", family = "pypi") => `name: Thing
+const released = (extra = "", family = "python") => `name: Thing
 family: ${family}
 order: 1
 accent: 2
@@ -147,7 +147,7 @@ tags: [claude]`),
       {
         id: "thing",
         name: "Thing",
-        family: "pypi",
+        family: "python",
         order: 1,
         accent: 2,
         tags: ["claude"],
@@ -171,7 +171,7 @@ tags: [claude]`),
   it.each([
     ["an unknown key", released("colour: red"), /thing\.yaml: unknown key "colour"/],
     ["a missing tagline", released().replace("tagline: One line.\n", ""), /"tagline" must be a non-empty string/],
-    ["an unknown family", released("", "gadgets"), /"family" must be one of web, npm, pypi, plugins, lab/],
+    ["an unknown family", released("", "gadgets"), /"family" must be one of web, javascript, python, plugins, lab/],
     ["an accent out of the series", released().replace("accent: 2", "accent: 8"), /"accent" must be a whole number from 0 to 7/],
     ["an empty why", released().replace("why: [Because.]", "why: []"), /"why" must be a list of at least one non-empty string/],
     ["a step without a text", released().replace("{ title: First, text: Do this. }", "{ title: First }"), /how\[0\]: "text" must be a non-empty string/],
@@ -187,7 +187,7 @@ tags: [claude]`),
     ["a GitHub release beside a plugin's", released("release: { plugins: stack, github: sdlctools/plugins }", "plugins"), /release\.github can't go with release\.plugins/],
     ["tags that aren't kebab-case words", released("tags: [Claude Code]"), /"tags" must be a list of distinct kebab-case words/],
     ["a tag twice", released("tags: [claude, claude]"), /"tags" must be a list of distinct kebab-case words/],
-    ["a Lab card in a family that isn't one", "name: Idea\nfamily: gadgets\nstage: private\norder: 1\naccent: 7\ntagline: Soon.\nsummary: Early.\n", /"family" must be one of web, npm, pypi, plugins, lab/],
+    ["a Lab card in a family that isn't one", "name: Idea\nfamily: gadgets\nstage: private\norder: 1\naccent: 7\ntagline: Soon.\nsummary: Early.\n", /"family" must be one of web, javascript, python, plugins, lab/],
     ["an empty install", released("install: []"), /"install" must be a list of at least one command, each on one line/],
     ["an install line that isn't one line", released('install: ["a\\nb"]'), /"install" must be a list of at least one command, each on one line/],
     ["a bad npm name", released("release: { npm: [Not A Name] }"), /release\.npm must be a list of at least one npm package name/],
@@ -465,7 +465,7 @@ describe("a registry's answer, through the cache", () => {
 describe("the catalog", () => {
   it("adds each product's release from its source, the package's page to its links, and reads the plugins only when asked", async () => {
     const root = siteRoot({
-      "content/products/lib.yaml": released('links: { repo: "https://github.com/x/lib" }\nrelease: { npm: ["@conversationjs/react"] }', "npm"),
+      "content/products/lib.yaml": released('links: { repo: "https://github.com/x/lib" }\nrelease: { npm: ["@conversationjs/react"] }', "javascript"),
       "content/products/tool.yaml": released("release: { pypi: cedit }"),
     });
     let asked = 0;

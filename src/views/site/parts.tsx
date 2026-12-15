@@ -10,7 +10,7 @@ import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import { monospaceOf } from "../../design-system/theme";
-import { productPath, versionOf, type LabProject, type Product } from "../../data/products";
+import { productPath, registryOf, versionOf, type LabProject, type Product } from "../../data/products";
 import { InLanguage } from "../shared/InLanguage";
 import { accentOf, tint } from "./style";
 import { useCopy } from "./useCopy";
@@ -147,6 +147,44 @@ export const Tag = ({ children, colour, testId }: { children: ReactNode; colour?
   </Box>
 );
 
+/**
+ * **A product's version as a badge**: `npm | v0.1.6`, `PyPI | v0.3.6` (the
+ * registry it is published on, then the version, as a README's badge has
+ * them), or the version alone for a plugin or a GitHub-only release. None
+ * without a version.
+ */
+export const VersionBadge = ({ product, testId }: { product: Pick<Product, "release" | "github">; testId?: string }) => {
+  const version = versionOf(product);
+  const registry = registryOf(product);
+  if (version === undefined) return null;
+  if (registry === undefined) return <Tag testId={testId}>v{version}</Tag>;
+  return (
+    <Box
+      component="span"
+      data-testid={testId}
+      sx={(theme) => ({
+        display: "inline-flex",
+        alignItems: "stretch",
+        borderRadius: 99,
+        border: "1px solid",
+        borderColor: "divider",
+        overflow: "hidden",
+        fontFamily: monospaceOf(theme),
+        fontSize: "0.75rem",
+        fontWeight: 600,
+        whiteSpace: "nowrap",
+      })}
+    >
+      <Box component="span" sx={{ px: 0.875, py: 0.25, bgcolor: "action.selected", color: "text.primary" }}>
+        {registry}
+      </Box>
+      <Box component="span" sx={{ px: 0.875, py: 0.25, color: "text.secondary" }}>
+        v{version}
+      </Box>
+    </Box>
+  );
+};
+
 /** The card's frame: a hairline, lifted on hover and focus, its one link stretched over it. */
 const cardSx = (accent: number) => (theme: Theme) => ({
   position: "relative" as const,
@@ -182,7 +220,7 @@ export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product
               <En>{tag}</En>
             </Tag>
           ))}
-          {version !== undefined ? <Tag testId={`product-card-${product.id}-version`}>v{version}</Tag> : <Tag>{t(`products.families.${product.family}`)}</Tag>}
+          {version !== undefined ? <VersionBadge product={product} testId={`product-card-${product.id}-version`} /> : <Tag>{t(`products.families.${product.family}`)}</Tag>}
         </Stack>
       </Stack>
       <Typography component={headingLevel} sx={(theme) => ({ fontFamily: monospaceOf(theme), fontWeight: 700, fontSize: "1.125rem", letterSpacing: "-0.02em" })}>

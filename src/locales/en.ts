@@ -107,14 +107,14 @@ const en = {
     familyEyebrow_other: "{{count}} products",
     families: {
       web: "Web platforms",
-      npm: "npm libraries",
-      pypi: "PyPI packages",
+      javascript: "JavaScript/TypeScript libraries",
+      python: "Python packages",
       plugins: "Claude Code plugins",
     },
     familyText: {
       web: "Sites and apps in the browser.",
-      npm: "Packages to build on, from npm.",
-      pypi: "Command-line tools, from PyPI.",
+      javascript: "Packages to build on.",
+      python: "Command-line tools.",
       plugins: "Plugins that run the work in Claude Code.",
     },
   },

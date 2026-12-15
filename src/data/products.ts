@@ -40,5 +40,9 @@ export const packageLicenseOf = (release: Release | undefined): string | undefin
 /** The version a product is shown with: its package's, else its latest GitHub release's; none without either. */
 export const versionOf = (product: Pick<Product, "release" | "github">): string | undefined => packageVersionOf(product.release) ?? product.github?.version;
 
+/** The registry its version is published on, as its badge names it: npm or PyPI; none for a plugin or a GitHub-only release. */
+export const registryOf = (product: Pick<Product, "release">): "npm" | "PyPI" | undefined =>
+  product.release?.source === "npm" ? "npm" : product.release?.source === "pypi" ? "PyPI" : undefined;
+
 /** Its license: its package's, else its repository's. */
 export const licenseOf = (product: Pick<Product, "release" | "github">): string | undefined => packageLicenseOf(product.release) ?? product.github?.license;

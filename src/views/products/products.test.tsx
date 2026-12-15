@@ -27,7 +27,7 @@ describe("the products page (/products)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Everything sdlctools makes" })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Products — sdlctools"));
     const families = productsByFamily();
-    expect(families.map((group) => group.family)).toEqual(["web", "npm", "pypi", "plugins"]);
+    expect(families.map((group) => group.family)).toEqual(["web", "javascript", "python", "plugins"]);
     for (const { family, products, lab } of families) {
       const section = within(screen.getByTestId(`products-family-${family}`));
       expect(section.getAllByRole("listitem")).toHaveLength(products.length + lab.length);
@@ -42,8 +42,8 @@ describe("the products page (/products)", () => {
     expect(linksOf("web").filter((href) => href?.startsWith("/"))).toEqual(["/products/marketplace", "/products/xstate-online-editor"]);
     expect(within(web.getByTestId("lab-card-jira-sdlc-web")).getByText("Lab")).toBeInTheDocument();
     expect(web.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
-    expect(linksOf("npm")).toEqual(["/products/conversationjs"]);
-    expect(linksOf("pypi")).toEqual(["/products/cedit", "/products/cl10n", "/products/dream-cli"]);
+    expect(linksOf("javascript")).toEqual(["/products/conversationjs"]);
+    expect(linksOf("python")).toEqual(["/products/cedit", "/products/cl10n", "/products/dream-cli"]);
     expect(linksOf("plugins")).toEqual(["/products/jira-sdlc", "/products/stack"]);
     expect(screen.getByRole("heading", { level: 2, name: "Claude Code plugins" })).toBeInTheDocument();
     const lab = within(screen.getByTestId("products-lab"));
@@ -53,6 +53,13 @@ describe("the products page (/products)", () => {
   it("shows each card's version as its release says, none for a product with no release", () => {
     renderApp("/products");
     expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.1.0");
+    // Published on a registry: a badge naming it, then the version; a plugin or a GitHub-only release: the version alone.
+    expect(screen.getByTestId("product-card-conversationjs-version")).toHaveTextContent(/^npmv0\.1\.6$/);
+    expect(screen.getByTestId("product-card-cedit-version")).toHaveTextContent(/^PyPIv0\.3\.6$/);
+    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent(/^v0\.1\.0$/);
+    expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent(/^v0\.1\.1$/);
+    expect(screen.getByRole("heading", { level: 2, name: "JavaScript/TypeScript libraries" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Python packages" })).toBeInTheDocument();
     // The plugins carry their claude tag beside the version.
     expect(screen.getByTestId("product-card-jira-sdlc-tag-claude")).toHaveTextContent("claude");
     expect(screen.getByTestId("product-card-stack-tag-claude")).toHaveTextContent("claude");
@@ -156,7 +163,7 @@ describe("a product's page (/products/:id)", () => {
     renderApp("/products/cl10n");
     await screen.findByTestId("product-cl10n");
     expect(screen.getByRole("heading", { level: 1, name: "cl10n" })).toBeInTheDocument();
-    expect(productsByFamily().find((group) => group.family === "pypi")?.products.map((product) => product.id)).toEqual(["cedit", "cl10n", "dream-cli"]);
+    expect(productsByFamily().find((group) => group.family === "python")?.products.map((product) => product.id)).toEqual(["cedit", "cl10n", "dream-cli"]);
     expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.5");
     const release = within(screen.getByTestId("product-release"));
     expect(release.getByText(">=3.11")).toBeInTheDocument();
