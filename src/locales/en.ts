@@ -72,7 +72,8 @@ const en = {
   home: {
     eyebrow: "sdlctools",
     title: "Built by agents, for agents.",
-    lede: "I build Claude Code plugins, libraries, tools and skills, and Claude Code sessions plan, build and review them with me.",
+    /** The hero's illustration, to a screen reader (`views/home/HeroIllustration.tsx`). */
+    illustration: "A terminal, and around it three agents, plan, build and review, working in a loop.",
     primary: "See the products",
     secondary: "Read the story",
     session: {

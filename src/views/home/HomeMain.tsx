@@ -14,6 +14,7 @@ import { localizedTextOf } from "../../lib/localizedText";
 import { latestArticles } from "../blog/articles";
 import { useOwnPageHeading } from "../main/pageTitle";
 import { SHOW_ABOUT } from "../main/siteNav";
+import { HeroIllustration } from "./HeroIllustration";
 import { BrandMark } from "../main/Wordmark";
 import { InLanguage } from "../shared/InLanguage";
 import { CardGrid, Eyebrow, LabCard, ProductCard, Section, Wrap } from "../site/parts";
@@ -23,7 +24,7 @@ import { Session } from "../site/Sessions";
 /** The hero's replayed session (`HERO_SESSION`), hidden for now: `true` brings it back, caption and link included. */
 const SHOW_HERO_SESSION: boolean = false;
 
-/** **The hero**: the claim (the page's `h1`), the maker in a sentence, the calls (the products; About's hidden for now: `SHOW_ABOUT`); then, when shown, a real session, wide, on the brand's glow. */
+/** **The hero**: the claim (the page's `h1`), its illustration (`HeroIllustration`), the calls (the products; About's hidden for now: `SHOW_ABOUT`); then, when shown, a real session, wide, on the brand's glow. */
 const Hero = () => {
   const { t } = useTranslation();
   useOwnPageHeading();
@@ -42,7 +43,7 @@ const Hero = () => {
         })}
       />
       <Wrap sx={{ pt: { xs: 7, md: 12 }, pb: { xs: 6, md: 10 } }}>
-        <Box sx={{ display: "grid", gap: { xs: 3, md: 6 }, alignItems: "end", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 3fr) minmax(0, 2fr)" } }}>
+        <Box sx={{ display: "grid", gap: { xs: 5, md: 6 }, alignItems: "center", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" } }}>
           <Box sx={{ minWidth: 0 }}>
             <Eyebrow>{t("home.eyebrow")}</Eyebrow>
             <Typography
@@ -53,10 +54,7 @@ const Hero = () => {
             >
               {t("home.title")}
             </Typography>
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ color: "text.secondary", fontSize: { xs: "1.0625rem", md: "1.125rem" }, lineHeight: 1.65 }}>{t("home.lede")}</Typography>
-            <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1.5, mt: 3.5 }}>
+            <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1.5, mt: { xs: 3.5, md: 5 } }}>
               <Button component={RouterLink} to="/products" variant="contained" disableElevation size="large" data-testid="home-products-call">
                 {t("home.primary")}
               </Button>
@@ -66,6 +64,9 @@ const Hero = () => {
                 </Button>
               )}
             </Stack>
+          </Box>
+          <Box sx={{ minWidth: 0, display: "flex", justifyContent: "center" }}>
+            <HeroIllustration />
           </Box>
         </Box>
         {SHOW_HERO_SESSION && (

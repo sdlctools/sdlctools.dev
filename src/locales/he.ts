@@ -60,7 +60,7 @@ const he: typeof en = {
   home: {
     eyebrow: "sdlctools",
     title: "נבנים על ידי סוכנים, בשביל סוכנים.",
-    lede: "אני בונה תוספים ל-Claude Code, ספריות, כלים וסקילים, ושיחות של Claude Code מתכננות, בונות וסוקרות אותם יחד איתי.",
+    illustration: "טרמינל, וסביבו שלושה סוכנים, תכנון, בנייה וסקירה, שעובדים במעגל.",
     primary: "למוצרים",
     secondary: "לסיפור",
     session: {

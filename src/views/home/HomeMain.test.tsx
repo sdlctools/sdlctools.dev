@@ -11,11 +11,12 @@ import { renderApp } from "../../test/renderApp";
 
 describe("the home page", () => {
 
-  it("is the claim, the maker in a sentence, and the call to the products (About's hidden for now)", async () => {
+  it("is the claim, its illustration, and the call to the products (About's hidden for now)", async () => {
     renderApp("/");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Built by agents, for agents.");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByTestId("home-hero")).toHaveTextContent("I build Claude Code plugins");
+    expect(screen.getByRole("img", { name: "A terminal, and around it three agents, plan, build and review, working in a loop." })).toBe(screen.getByTestId("home-illustration"));
+    expect(screen.getByTestId("home-hero")).not.toHaveTextContent("I build Claude Code plugins");
     expect(screen.getByRole("link", { name: "See the products" })).toHaveAttribute("href", "/products");
     expect(SHOW_ABOUT).toBe(false);
     expect(screen.queryByRole("link", { name: "Read the story" })).toBeNull();
