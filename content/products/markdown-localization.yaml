@@ -1,0 +1,50 @@
+# The site's words about markdown-localization (its command and package are cl10n), from its README; its version is
+# read from PyPI (yarn sync). Its repository has tags but no GitHub releases, so no release.github.
+name: markdown-localization
+family: libraries
+order: 4
+accent: 7
+tagline: Keeps translated mirrors of a Markdown corpus up to date, one changed paragraph at a time.
+summary: >-
+  It parses each document into an AST, Merkle-hashes it and diffs two revisions structurally: a verdict per paragraph
+  (reuse, revise, translate, retire). Only the units that need an LLM become jobs; the rest come from a committed
+  translation memory. Translations are spliced back into the source tree, so headings, lists, tables and code fences
+  come from the original. The command is cl10n.
+why:
+  - >-
+    Nothing is translated twice. Units are content-addressed, so the same paragraph in two files costs one
+    translation, and a killed run resumes for the price of what it had not reached.
+  - >-
+    What it writes holds: inline code, link targets and image sources are checked in every response, a render refuses
+    to write a file whose block structure moved, and a unit with no usable translation renders as English and is
+    counted, never shipped silently.
+how:
+  - title: Plan
+    text: >-
+      cl10n plan diffs the corpus under md/ against its last localized revision and queues the units that need an
+      LLM.
+  - title: Run
+    text: >-
+      cl10n run executes the queue with a provider (Groq by default, NVIDIA NIM and Mistral alongside) into the
+      translation memory. Kill it and run it again: finished work is never billed twice.
+  - title: Render
+    text: cl10n render splices the memory's translations into the source tree, as locales/<lang>/.
+  - title: Status
+    text: >-
+      cl10n status shows each language's coverage. The same four commands serve a first translation and a daily
+      update.
+code:
+  language: bash
+  text: |
+    pip install markdown-localization[groq]
+    export GROQ_API_KEY=...
+
+    cl10n plan   --langs he,ru
+    cl10n run    l10n/queue/queue.json -c 8
+    cl10n render --langs he,ru
+    cl10n status --langs he,ru
+links:
+  docs: https://github.com/sdlctools/markdown-localization/blob/main/cl10n/USERGUIDE.md
+  repo: https://github.com/sdlctools/markdown-localization
+release:
+  pypi: markdown-localization

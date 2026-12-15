@@ -1,0 +1,10 @@
+{
+  "info": {
+    "name": "markdown-localization",
+    "version": "0.1.5",
+    "summary": "Continuous localization for Markdown corpora — AST-level change detection, a translation memory, and pluggable LLM providers",
+    "requires_python": ">=3.11",
+    "license": null,
+    "license_expression": "MIT"
+  }
+}

@@ -545,7 +545,7 @@ describe("the whole sync", () => {
     expect(calls).toEqual([]);
     expect(result.out).toBe(join(root, "src/generated/products.fixtures.ts"));
     expect(result.written).toBe(true);
-    expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "conversationjs", "dream-cli", "jira-sdlc", "marketplace", "stack", "xstate-online-editor"]);
+    expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "conversationjs", "dream-cli", "jira-sdlc", "markdown-localization", "marketplace", "stack", "xstate-online-editor"]);
     expect(result.catalog.lab.map((project) => project.id)).toEqual(["jira-sdlc-web", "sayit"]);
     expect(result.catalog.lab.find((project) => project.id === "jira-sdlc-web")?.family).toBe("platform");
     expect(result.warnings).toEqual([]);
@@ -559,7 +559,7 @@ describe("the whole sync", () => {
     const answers: Record<string, Uint8Array> = { [tarballUrl(CONFIG)]: fixturesTarball() };
     for (const name of ["react", "core", "element", "server", "redact", "export"])
       answers[npmUrl(`@conversationjs/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `npm/conversationjs-${name}.json`)));
-    for (const name of ["dream-cli", "cedit"]) answers[pypiUrl(name)] = new Uint8Array(readFileSync(join(FIXTURES, `pypi/${name}.json`)));
+    for (const name of ["dream-cli", "cedit", "markdown-localization"]) answers[pypiUrl(name)] = new Uint8Array(readFileSync(join(FIXTURES, `pypi/${name}.json`)));
     for (const name of ["cedit", "conversationjs", "xstate-online-editor"]) {
       answers[githubReleaseUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.release.json`)));
       answers[githubRepoUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.repo.json`)));
@@ -568,9 +568,9 @@ describe("the whole sync", () => {
     const result = await syncProducts({ root, http, now: 0 });
     expect(result.out).toBe(join(root, "src/generated/products.ts"));
     expect(result.plugins?.from).toBe("download");
-    expect(calls).toHaveLength(15);
+    expect(calls).toHaveLength(16);
     await syncProducts({ root, http, now: 1000 });
-    expect(calls).toHaveLength(15);
+    expect(calls).toHaveLength(16);
     expect(readFileSync(result.out, "utf8").split("\n")[0]).toContain("sdlctools/plugins@v0.10.0, npm, PyPI and GitHub");
   });
 
