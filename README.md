@@ -17,7 +17,7 @@ Each product is one file, `content/products/<id>.yaml`, the site's own words abo
 
 ```yaml
 name: cedit
-family: tools                 # platform | plugins | libraries | tools | skills, or lab for a Lab card (no page)
+family: pypi                  # web | npm | pypi | plugins, or lab for a Lab card (no page)
 tags: [claude]                # optional: short marks on its card and page
 order: 1                      # its place in its family
 accent: 3                     # a theme series colour, 0–7

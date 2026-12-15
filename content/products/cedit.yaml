@@ -1,7 +1,7 @@
 # The site's words about cedit; its version is read from PyPI, its latest release from GitHub (yarn sync). Its own
 # docs are linked, and a short guide is a Blog article.
 name: cedit
-family: tools
+family: pypi
 order: 1
 accent: 3
 tagline: Keeps local adaptations of vendored Markdown alive across upstream updates.

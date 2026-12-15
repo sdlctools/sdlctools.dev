@@ -1,7 +1,7 @@
 # The site's words about dream-cli; its version is read from PyPI (yarn sync). Its guide is a Blog article.
 name: dream-cli
-family: libraries
-order: 2
+family: pypi
+order: 3
 accent: 2
 tagline: Reads a directory's Claude Code sessions and proposes memory notes, each with quoted evidence.
 summary: >-

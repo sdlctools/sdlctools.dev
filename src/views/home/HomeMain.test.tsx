@@ -54,7 +54,7 @@ describe("the home page", () => {
 
   it("shows a Lab project a family names in that family, still marked Lab with its stage", () => {
     renderApp("/");
-    const card = within(within(screen.getByTestId("home-family-platform")).getByTestId("lab-card-jira-sdlc-web"));
+    const card = within(within(screen.getByTestId("home-family-web")).getByTestId("lab-card-jira-sdlc-web"));
     expect(card.getByText("Lab")).toBeInTheDocument();
     expect(card.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
     expect(card.getByRole("link", { name: "Repository" })).toHaveAttribute("href", "https://github.com/sdlctools/jira-sdlc");

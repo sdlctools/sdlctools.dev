@@ -67,7 +67,7 @@ const write = (root: string, path: string, text: string) => {
 };
 
 /** A released product's file: every required key, plus `extra` lines. */
-const released = (extra = "", family = "tools") => `name: Thing
+const released = (extra = "", family = "pypi") => `name: Thing
 family: ${family}
 order: 1
 accent: 2
@@ -147,7 +147,7 @@ tags: [claude]`),
       {
         id: "thing",
         name: "Thing",
-        family: "tools",
+        family: "pypi",
         order: 1,
         accent: 2,
         tags: ["claude"],
@@ -171,7 +171,7 @@ tags: [claude]`),
   it.each([
     ["an unknown key", released("colour: red"), /thing\.yaml: unknown key "colour"/],
     ["a missing tagline", released().replace("tagline: One line.\n", ""), /"tagline" must be a non-empty string/],
-    ["an unknown family", released("", "gadgets"), /"family" must be one of platform, plugins, libraries, tools, skills, lab/],
+    ["an unknown family", released("", "gadgets"), /"family" must be one of web, npm, pypi, plugins, lab/],
     ["an accent out of the series", released().replace("accent: 2", "accent: 8"), /"accent" must be a whole number from 0 to 7/],
     ["an empty why", released().replace("why: [Because.]", "why: []"), /"why" must be a list of at least one non-empty string/],
     ["a step without a text", released().replace("{ title: First, text: Do this. }", "{ title: First }"), /how\[0\]: "text" must be a non-empty string/],
@@ -184,10 +184,10 @@ tags: [claude]`),
     ["an unknown release source", released("release: { cargo: thing }"), /"release" must name one package source/],
     ["an empty release", released("release: {}"), /"release" must name one package source/],
     ["a GitHub release that isn't owner/name", released("release: { github: thing }"), /release\.github must be a GitHub repository, owner\/name/],
-    ["a GitHub release beside a plugin's", released("release: { plugins: stack, github: sdlctools/plugins }", "platform"), /release\.github can't go with release\.plugins/],
+    ["a GitHub release beside a plugin's", released("release: { plugins: stack, github: sdlctools/plugins }", "plugins"), /release\.github can't go with release\.plugins/],
     ["tags that aren't kebab-case words", released("tags: [Claude Code]"), /"tags" must be a list of distinct kebab-case words/],
     ["a tag twice", released("tags: [claude, claude]"), /"tags" must be a list of distinct kebab-case words/],
-    ["a Lab card in a family that isn't one", "name: Idea\nfamily: gadgets\nstage: private\norder: 1\naccent: 7\ntagline: Soon.\nsummary: Early.\n", /"family" must be one of platform, plugins, libraries, tools, skills, lab/],
+    ["a Lab card in a family that isn't one", "name: Idea\nfamily: gadgets\nstage: private\norder: 1\naccent: 7\ntagline: Soon.\nsummary: Early.\n", /"family" must be one of web, npm, pypi, plugins, lab/],
     ["an empty install", released("install: []"), /"install" must be a list of at least one command, each on one line/],
     ["an install line that isn't one line", released('install: ["a\\nb"]'), /"install" must be a list of at least one command, each on one line/],
     ["a bad npm name", released("release: { npm: [Not A Name] }"), /release\.npm must be a list of at least one npm package name/],
@@ -216,8 +216,8 @@ tags: [claude]`),
   });
 
   it("reads a Lab card a family's section shows: a stage and a product family", () => {
-    const root = siteRoot({ "content/products/app.yaml": "name: App\nfamily: platform\nstage: in-development\norder: 1\naccent: 0\ntagline: Soon.\nsummary: Early.\n" });
-    expect(contentOf(root)).toEqual({ products: [], lab: [{ id: "app", name: "App", family: "platform", order: 1, accent: 0, tagline: "Soon.", summary: "Early.", stage: "in-development", links: [] }] });
+    const root = siteRoot({ "content/products/app.yaml": "name: App\nfamily: web\nstage: in-development\norder: 1\naccent: 0\ntagline: Soon.\nsummary: Early.\n" });
+    expect(contentOf(root)).toEqual({ products: [], lab: [{ id: "app", name: "App", family: "web", order: 1, accent: 0, tagline: "Soon.", summary: "Early.", stage: "in-development", links: [] }] });
   });
 
   it("refuses a Lab card with a released product's keys or no stage", async () => {
@@ -465,7 +465,7 @@ describe("a registry's answer, through the cache", () => {
 describe("the catalog", () => {
   it("adds each product's release from its source, the package's page to its links, and reads the plugins only when asked", async () => {
     const root = siteRoot({
-      "content/products/lib.yaml": released('links: { repo: "https://github.com/x/lib" }\nrelease: { npm: ["@conversationjs/react"] }', "libraries"),
+      "content/products/lib.yaml": released('links: { repo: "https://github.com/x/lib" }\nrelease: { npm: ["@conversationjs/react"] }', "npm"),
       "content/products/tool.yaml": released("release: { pypi: cedit }"),
     });
     let asked = 0;
@@ -490,7 +490,7 @@ describe("the catalog", () => {
   it("adds a GitHub release beside a package's release, or on its own", async () => {
     const root = siteRoot({
       "content/products/tool.yaml": released("release: { pypi: cedit, github: sdlctools/cedit }"),
-      "content/products/editor.yaml": released("release: { github: sdlctools/xstate-online-editor }", "libraries"),
+      "content/products/editor.yaml": released("release: { github: sdlctools/xstate-online-editor }", "web"),
     });
     const catalog = await buildCatalog({ content: contentOf(root), config: CONFIG, plugins: async () => PLUGINS_DIR, getJson: (url) => getJson(url, { http: fixtureHttp(FIXTURES) }) });
     const tool = catalog.products.find((product) => product.id === "tool");
@@ -505,7 +505,7 @@ describe("the catalog", () => {
   it("fails with every source's problem, each under its content file", async () => {
     const root = siteRoot({
       "content/products/a.yaml": released("release: { pypi: missing }"),
-      "content/products/b.yaml": released("release: { plugins: devkit }", "skills"),
+      "content/products/b.yaml": released("release: { plugins: devkit }", "plugins"),
       "content/products/c.yaml": released("release: { github: x/none }"),
     });
     const problems = await problemsOf(() =>
@@ -554,7 +554,7 @@ describe("the whole sync", () => {
     expect(result.written).toBe(true);
     expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "cl10n", "conversationjs", "dream-cli", "jira-sdlc", "marketplace", "stack", "xstate-online-editor"]);
     expect(result.catalog.lab.map((project) => project.id)).toEqual(["jira-sdlc-web", "sayit"]);
-    expect(result.catalog.lab.find((project) => project.id === "jira-sdlc-web")?.family).toBe("platform");
+    expect(result.catalog.lab.find((project) => project.id === "jira-sdlc-web")?.family).toBe("web");
     expect(result.warnings).toEqual([]);
     expect(readFileSync(result.out, "utf8")).toContain('"version": "0.9.4"');
     // Unchanged on a second run: not written again, so a running dev server isn't reloaded.

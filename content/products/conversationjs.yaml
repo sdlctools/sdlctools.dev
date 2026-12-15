@@ -1,6 +1,6 @@
 # The site's words about conversationjs; its packages' versions are read from npm, its latest release from GitHub (yarn sync).
 name: conversationjs
-family: libraries
+family: npm
 order: 1
 accent: 1
 tagline: Claude Code session logs, replayed as a live terminal in the browser.

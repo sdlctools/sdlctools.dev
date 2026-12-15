@@ -1,7 +1,7 @@
-# A Lab card in the Platform section, in development: no release yet. Its link is the parent repository,
+# A Lab card in the Web platforms section, in development: no release yet. Its link is the parent repository,
 # sdlctools/jira-sdlc, not the app's own (jira-sdlc-web).
 name: jira-sdlc web app
-family: platform
+family: web
 stage: in-development
 order: 1
 accent: 0

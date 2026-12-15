@@ -8,7 +8,7 @@
 */
 
 /** A released product's family, in the order the site groups them. */
-export const PRODUCT_FAMILIES = ["platform", "plugins", "libraries", "tools", "skills"] as const;
+export const PRODUCT_FAMILIES = ["web", "npm", "pypi", "plugins"] as const;
 export type ProductFamily = (typeof PRODUCT_FAMILIES)[number];
 
 /** Where a link goes, in the order a product page lists them. */

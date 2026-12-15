@@ -56,7 +56,7 @@ The file's name is the product's id and address (`/products/<id>`), kebab-case. 
 | Key | Released product | Lab card | What |
 | --- | --- | --- | --- |
 | `name` | required | required | As shown, in English |
-| `family` | `platform`, `plugins`, `libraries`, `tools`, `skills` | `lab`, or a product family | Its group, its section. A file with a `stage` (or `family: lab`) is a Lab card, with no page: in the Lab's own section, or in a family's when it names one (the jira-sdlc web app in Platform), marked Lab and its stage there too |
+| `family` | `web` (web platforms), `npm` (npm libraries), `pypi` (PyPI packages), `plugins` (Claude Code plugins) | `lab`, or a product family | Its group, its section: what it is and where it ships. A file with a `stage` (or `family: lab`) is a Lab card, with no page: in the Lab's own section, or in a family's when it names one (the jira-sdlc web app among the web platforms), marked Lab and its stage there too |
 | `order` | required | required | Its place in its family (0–999), then by name |
 | `accent` | required | required | A theme series colour, 0–7: the product's own accent (decoration and large text only) |
 | `tags` | optional | — | Short kebab-case marks, shown as written on its card (beside the version) and in its hero: `[claude]` on the Claude Code plugins |
