@@ -1,0 +1,6 @@
+{
+  "name": "@conversationjs/element",
+  "version": "0.1.6",
+  "description": "<conversation-player>: Claude Code session logs replayed as a live terminal, as a Web Component for any framework or plain HTML.",
+  "license": "MIT"
+}

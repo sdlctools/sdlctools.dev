@@ -1,0 +1,38 @@
+# The site's words about the marketplace site. It has no release of its own: it is a live site.
+name: sdlctools marketplace
+family: platform
+order: 3
+accent: 4
+tagline: The plugins' catalogue, with every skill's recorded session replayed.
+summary: >-
+  The web page of the sdlctools Claude Code plugin marketplace: what it is and how to add it, its plugins, each
+  plugin's page with its README, and each skill's page with a recorded session replayed in a terminal by
+  conversationjs, what the skill does, its SKILL.md and how to use it.
+why:
+  - >-
+    A plugin repository is read on GitHub one file at a time. The marketplace site shows it the way a reader looks
+    for it: what each plugin is for, what each skill does, and a real run of it.
+  - >-
+    It has no catalogue of its own: it reads the repository at a release tag when it is built, so it never says
+    more than the release does.
+how:
+  - title: Pinned
+    text: A config file pins sdlctools/plugins at a release tag.
+  - title: Read at build time
+    text: >-
+      The sync reads the marketplace manifest, each plugin's plugin.json, README and skills, adds the site's own
+      words, checks everything, and stops on a malformed manifest.
+  - title: Replayed
+    text: >-
+      Masked copies of real runs play on each skill's page in a conversationjs terminal.
+  - title: Published
+    text: Every page is written as static HTML, in English and Hebrew, and served by GitHub Pages.
+code:
+  language: text
+  text: |
+    /plugin marketplace add sdlctools/plugins
+    /plugin install jira-sdlc@sdlctools
+    /plugin install stack@sdlctools
+links:
+  site: https://sdlctools.github.io/marketplace/
+  repo: https://github.com/sdlctools/marketplace

@@ -1,0 +1,58 @@
+---
+title: "cedit: a short guide"
+summary: Track a vendored Markdown file, adapt it, and merge upstream's updates in without losing your edits.
+description: "A short guide to cedit: snapshot a vendored Markdown file, adapt it in place, sync upstream's changes in, and resolve a conflict."
+date: 2026-12-15
+tags: [cedit, markdown, guide]
+---
+
+cedit keeps your local adaptations of vendored Markdown alive across upstream updates. This is the five-minute path through its [README](https://github.com/sdlctools/cedit#readme); every flag, every output line and the whole conflict lifecycle are in the [user guide](https://sdlctools.github.io/cedit/docs/userguide), on cedit's own docs site.
+
+## The problem it solves
+
+You vendored a skill whose commands assume `bash`, and your environment runs `zsh`. You rewrite the fences once. Then upstream changes the skill, and a plain copy throws your rewrite away. cedit keeps a block-level overlay of what you changed and re-applies it by a 3-way structural merge on the document's tree: your edits survive moves and reflows, upstream's changes to the blocks you didn't touch flow in, and when upstream touched the very block you adapted, it says so, per block, with all three versions.
+
+## Install
+
+```bash
+pipx install cedit   # or: pip install cedit
+cedit --help
+```
+
+Python 3.10 or newer. Install it into an environment of its own (pipx does that): the mdformat plugins present in an environment are part of how cedit parses, and a shared one can move the hashes in your state.
+
+## The loop
+
+Run it from the root of the repository that holds your vendored copies. Its state lives in `.cedit/`: commit it, since the base snapshots are the merge's memory.
+
+```bash
+# 1. start tracking (vendors the file if it doesn't exist yet)
+cedit snapshot skills/SKILL.md --from vendor/skills/SKILL.md
+
+# 2. adapt the file in place, then see what you changed
+cedit diff
+
+# 3. upstream evolved: merge it in
+cedit sync --from vendor
+
+# 4. a conflict: upstream changed the block you adapted. Look, then decide
+cedit resolve skills/SKILL.md c564262de9cbba0f --show
+cedit resolve skills/SKILL.md c564262de9cbba0f --take local
+
+cedit status
+```
+
+Exit codes: `0` clean, `1` unresolved conflicts, `2` errors. A document with open conflicts refuses to sync again until they're resolved, and the working file always keeps your text on a conflict: resolution is explicit, never a silent clobber.
+
+## Looking at the parser
+
+`cedit md` is a group of stateless verbs, a file in and stdout out, for seeing what the parser does to a document. `cedit md blocks SKILL.md` prints the same `<hash>:<occurrence>` keys that `status` and `resolve` speak, which is the one to reach for when a conflict's key is a mystery.
+
+## What it will not do yet
+
+cedit is alpha. Phase 1 merges replacements (prose rewrites, fence rewrites, table-cell tweaks, front-matter edits) and rejects local structural changes, inserting, deleting or moving whole blocks, with a per-block report. It doesn't fetch upstream either: `--from` takes a directory or a file, and git submodules, subtrees or curl are your transport. Pin the version if stability matters to you.
+
+## Further
+
+- [The user guide](https://sdlctools.github.io/cedit/docs/userguide) and [the spec](https://sdlctools.github.io/cedit/docs/spec).
+- [cedit on PyPI](https://pypi.org/project/cedit/) and [its repository](https://github.com/sdlctools/cedit).

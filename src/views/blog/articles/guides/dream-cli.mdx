@@ -1,0 +1,63 @@
+---
+title: "dream-cli: a short guide"
+summary: Install dream, dream over a project's Claude Code sessions, and keep the memory notes you tick.
+description: "A short guide to dream-cli: install it, run a dream over a directory's Claude Code sessions, review the proposed memory notes and use them."
+date: 2026-12-15
+tags: [dream-cli, memory, claude-code, guide]
+---
+
+dream reads the Claude Code sessions that ran in a directory and proposes memory notes, each with evidence quoted from the transcripts. You tick the ones worth keeping; it writes them into `.dream/memory/`, and your next sessions read them through one line in `CLAUDE.md`. This guide is the short path through its [README](https://github.com/sdlctools/dream-cli#readme); the [design](https://github.com/sdlctools/dream-cli/blob/main/docs/design.md) has the whole of it.
+
+## What it needs
+
+Linux or macOS, Python 3.11 or newer, and [Claude Code](https://claude.com/claude-code) with `claude` on your `PATH`.
+
+```bash
+uv tool install dream-cli     # or: pipx install dream-cli, pip install dream-cli
+```
+
+The package is `dream-cli`; `dream` on PyPI is an unrelated project.
+
+## Once per machine
+
+```bash
+dream init        # tick the folders dream may read sessions from (it opens none to show them)
+dream scan        # the projects in them
+dream collect     # keep their sessions past Claude Code's 30-day cleanup
+```
+
+Claude Code deletes sessions after about 30 days. `dream collect` keeps a copy; [collecting](https://github.com/sdlctools/dream-cli/blob/main/docs/collecting.md) explains how to run it from a hook or a timer.
+
+## A dream, in a project
+
+```bash
+cd <your project>
+dream status      # runs, sessions dreamt and new
+dream list        # its sessions, numbered; 'next' marks what a run would take
+dream --dry-run   # the digest of the last 10 sessions not dreamt yet (no model is called)
+dream             # dream over them: a headless, read-only claude session (several minutes)
+dream show        # the report: candidates in a table, what they repeat, what changed since
+```
+
+A dream is one read-only `claude` session that reads many sessions at once, so it sees what no single one does: the correction you keep repeating, the failure that recurs, how you like things done. Every quote it cites is looked up in the transcript line it names, and a candidate without real evidence is dropped.
+
+Choose what it reads with `--last N`, `--since 2026-11-20`, `--pick 1,3,5-8` (numbers from `dream list`) or `--session <id>`. Expect several minutes, and a lot of cached tokens, for ten long sessions.
+
+## Keep what you tick
+
+```bash
+dream review      # tick what should enter the memory, each note in a preview; then apply it
+```
+
+Nothing becomes memory until you tick it. Then add this line to the project's `CLAUDE.md` (dream prints it, and never edits `CLAUDE.md` itself):
+
+```text
+@.dream/memory/MEMORY.md
+```
+
+Commit `.dream/memory/` when you're happy with it: it is plain Markdown you can read and diff. The run outputs in `.dream/runs/` quote your transcripts and stay out of git. Assistants that read `AGENTS.md` get `.dream/memory/MEMORY-any.md`, the notes that aren't about Claude Code itself.
+
+## Further
+
+- [Keeping dreams safe](https://github.com/sdlctools/dream-cli/blob/main/docs/safety.md): how dream keeps a memory from carrying an attack, and what is still open.
+- [dream-cli on PyPI](https://pypi.org/project/dream-cli/) and [its repository](https://github.com/sdlctools/dream-cli).

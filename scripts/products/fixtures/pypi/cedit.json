@@ -1,0 +1,10 @@
+{
+  "info": {
+    "name": "cedit",
+    "version": "0.3.6",
+    "summary": "Continuous editing of vendored Markdown via 3-way structural merge",
+    "requires_python": ">=3.10",
+    "license": null,
+    "license_expression": "MIT"
+  }
+}

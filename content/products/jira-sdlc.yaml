@@ -1,0 +1,52 @@
+# The site's words about jira-sdlc. Its version, skills and install lines are read from
+# sdlctools/plugins at the tag in products.config.json (yarn sync). README.md, "The products", has the format.
+name: jira-sdlc
+family: platform
+order: 1
+accent: 0
+tagline: Plan Jira work into issues and git worktrees, implement each piece in parallel, then review and land the set.
+summary: >-
+  A Claude Code plugin. You describe the work once: the assigner plans it into Jira issues, branches and
+  worktrees; an executor implements each issue in its own worktree and opens its pull request; the reviewer works
+  through the pull requests, approves what passes and flags what doesn't. The final merge stays yours.
+why:
+  - >-
+    Splitting a feature into parallel work usually means creating the Jira sub-tasks by hand, setting up a branch
+    or a worktree for each, tracking which pull request targets what, and reviewing and merging everything back
+    together at the end.
+  - >-
+    jira-sdlc automates all of that except the two decisions that should stay human: the final merge into your
+    base branch, and anything genuinely ambiguous along the way.
+how:
+  - title: Plan
+    text: >-
+      /jira-sdlc:jira-task-assigner takes a task description and creates the Jira issue, or a story of features
+      with "depends on" edges, with the branches and worktrees for what can start now. It never writes code.
+  - title: Implement
+    text: >-
+      /jira-sdlc:jira-task-executor runs inside an issue's worktree, one per issue, side by side: the status
+      change, the investigation, the implementation, tests, commit, push and the pull request.
+  - title: Check
+    text: >-
+      Optionally, /jira-sdlc:jira-task-qa follows the executor's QA plan in Chrome on the issue's own instance of
+      the app, and records each step as passed, failed or not performed.
+  - title: Review
+    text: >-
+      /jira-sdlc:jira-task-reviewer approves or requests changes per pull request, posts its findings to Jira and
+      records its verdict. It never merges: landing the set is a human's decision.
+sessions:
+  - path: sessions/jira-sdlc/jira-task-assigner.jsonl
+    title: /jira-sdlc:jira-task-assigner
+    label: Plan
+  - path: sessions/jira-sdlc/jira-task-executor.jsonl
+    title: /jira-sdlc:jira-task-executor
+    label: Implement
+  - path: sessions/jira-sdlc/jira-task-reviewer.jsonl
+    title: /jira-sdlc:jira-task-reviewer
+    label: Review
+links:
+  docs: https://sdlctools.github.io/plugins/
+  marketplace: https://sdlctools.github.io/marketplace/plugins/jira-sdlc
+  repo: https://github.com/sdlctools/plugins
+release:
+  plugins: jira-sdlc

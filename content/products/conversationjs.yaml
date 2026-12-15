@@ -1,0 +1,54 @@
+# The site's words about conversationjs; its packages' versions are read from npm (yarn sync).
+name: conversationjs
+family: libraries
+order: 1
+accent: 1
+tagline: Claude Code session logs, replayed as a live terminal in the browser.
+summary: >-
+  Load a session's JSONL file, from a finished session or from one still being written, and it plays in the
+  browser the way Claude Code drew it: the prompt is typed, a spinner runs while the agent works, its words stream
+  in, and each tool call blinks until its result lands. Every session on this site plays in it.
+why:
+  - >-
+    A session's log is the most complete record of what an agent did, and the hardest to read: a long file of JSON
+    lines. Replayed, it reads the way it happened.
+  - >-
+    The same packages mask a log's secrets before it is shared, export a session as an animated GIF, show what it
+    cost, and follow a session live while Claude Code is still writing it.
+how:
+  - title: Play it on a page
+    text: >-
+      <TranscriptPlayer> from @conversationjs/react, or <conversation-player> from @conversationjs/element for
+      plain HTML and any other framework.
+  - title: Mask it
+    text: >-
+      conversationjs-redact (@conversationjs/redact) masks the secrets in a log and keeps its records valid, so
+      the log still plays.
+  - title: Export it
+    text: conversationjs-export (@conversationjs/export) turns a session into an animated GIF, in the browser or on the command line.
+  - title: Follow it live
+    text: >-
+      conversationjs serve, or the Vite plugin (@conversationjs/server), streams a session to the page while Claude
+      Code writes it.
+code:
+  language: tsx
+  text: |
+    import { useMemo } from 'react';
+    import { TranscriptPlayer, fromUrl } from '@conversationjs/react';
+    import '@conversationjs/react/styles.css';
+
+    export const Demo = () => {
+        const source = useMemo(() => fromUrl('/session.jsonl'), []);
+        return <TranscriptPlayer source={source} title="~/app — claude" loop />;
+    };
+links:
+  site: https://conversationjs.dev
+  repo: https://github.com/sdlctools/conversationjs
+release:
+  npm:
+    - "@conversationjs/react"
+    - "@conversationjs/core"
+    - "@conversationjs/element"
+    - "@conversationjs/server"
+    - "@conversationjs/redact"
+    - "@conversationjs/export"

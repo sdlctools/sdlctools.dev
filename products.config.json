@@ -1,0 +1,3 @@
+{
+  "plugins": { "repo": "sdlctools/plugins", "ref": "v0.10.0" }
+}

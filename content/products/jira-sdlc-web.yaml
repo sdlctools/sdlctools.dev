@@ -1,0 +1,10 @@
+# A Lab card: private for now, so no link.
+name: jira-sdlc web app
+family: lab
+stage: private
+order: 2
+accent: 0
+tagline: The control plane for every jira-sdlc project.
+summary: >-
+  A read model and a launcher: Jira and git stay the system of record. It syncs them, profiles the sessions'
+  transcripts (tokens, turns and tools per skill run), and shows every managed project together.

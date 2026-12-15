@@ -1,0 +1,83 @@
+# Publish the site to GitHub Pages, at its custom domain: https://sdlctools.dev/
+#
+# On every push to main (and by hand), check it (lint, the tests — which run on
+# the fixtures' released facts, never the network), build the static site
+# (every page prerendered, in both languages) at the domain's root, check the
+# built pages, and deploy them. The build reads each product's released facts
+# at build time (yarn sync): sdlctools/plugins at the tag pinned in
+# products.config.json (its public tarball), npm's registry and PyPI's JSON API,
+# no credentials. A source it can't read fails the build, naming it.
+#
+# The repo's Settings -> Pages -> Source must be "GitHub Actions", and its
+# custom domain sdlctools.dev (public/CNAME ships the same name in the site).
+
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    env:
+      # The site is served at the domain's root.
+      BASE_PATH: /
+      DEPLOY_TARGET: gh
+      VITE_SITE_URL: https://sdlctools.dev
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          # 24: the sync is TypeScript, run by Node as it is.
+          node-version: '24'
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Test
+        run: yarn test:run
+
+      - name: Build the static site
+        run: yarn build:static
+
+      - name: Check the built pages
+        run: yarn check:static-build && yarn check:blog-build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the built site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

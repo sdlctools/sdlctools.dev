@@ -1,0 +1,6 @@
+{
+  "name": "@conversationjs/react",
+  "version": "0.1.6",
+  "description": "React hook and components that replay Claude Code session logs (JSONL) as a live terminal — a finished session, or one still being written.",
+  "license": "MIT"
+}

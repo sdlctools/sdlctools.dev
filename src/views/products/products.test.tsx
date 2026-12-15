@@ -1,0 +1,157 @@
+import { describe, expect, it } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import i18n from "../../i18n";
+import { LAB, PRODUCTS, productById, productsByFamily } from "../../data/products";
+import { expectNoAxeViolations, PAGE_STRUCTURE_RULES } from "../../test/axe";
+import { renderApp } from "../../test/renderApp";
+import { preloadSessions } from "../../test/sessions";
+
+/*
+  The products page and each product's page, over the fixtures' released
+  facts (`yarn sync:fixtures`: the plugins at v0.10.0, npm's and PyPI's
+  answers in `scripts/products/fixtures/`) and the site's own words
+  (`content/products/`).
+*/
+
+/** Every step deeper than one level below the heading before it (h1 → h3 skips). */
+const skips = () => {
+  const levels = screen.getAllByRole("heading").map((heading) => Number(heading.tagName.slice(1)));
+  return levels.filter((level, index) => index > 0 && level > levels[index - 1] + 1);
+};
+
+describe("the products page (/products)", () => {
+  it("is every released product as a card, by family, then the Lab", async () => {
+    renderApp("/products");
+    expect(screen.getByRole("heading", { level: 1, name: "Everything sdlctools makes" })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe("Products — sdlctools"));
+    const families = productsByFamily();
+    expect(families.map((group) => group.family)).toEqual(["platform", "libraries", "tools", "skills"]);
+    for (const { family, products } of families) {
+      const section = within(screen.getByTestId(`products-family-${family}`));
+      expect(section.getAllByRole("listitem")).toHaveLength(products.length);
+      for (const product of products) expect(section.getByRole("link", { name: product.name })).toHaveAttribute("href", `/products/${product.id}`);
+    }
+    expect(screen.getByTestId("products-family-platform")).toHaveTextContent("3 products");
+    const lab = within(screen.getByTestId("products-lab"));
+    expect(lab.getAllByRole("listitem")).toHaveLength(LAB.length);
+  });
+
+  it("shows each card's version as its release says, none for a product with no release", () => {
+    renderApp("/products");
+    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.1.0");
+    expect(screen.getByTestId("product-card-conversationjs-version")).toHaveTextContent("v0.1.6");
+    expect(screen.getByTestId("product-card-dream-cli-version")).toHaveTextContent("v0.1.0");
+    expect(screen.queryByTestId("product-card-marketplace-version")).toBeNull();
+  });
+
+  it("is in Hebrew under Hebrew, and passes axe's page rules with no skipped heading level", async () => {
+    await i18n.changeLanguage("he");
+    renderApp("/products");
+    expect(screen.getByRole("heading", { level: 1, name: "כל מה ש-sdlctools עושה" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "פלטפורמה" })).toBeInTheDocument();
+    expect(skips()).toEqual([]);
+    await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
+  });
+});
+
+describe("a product's page (/products/:id)", () => {
+  it.each(PRODUCTS.map((product) => [product.id]))("%s: its name, tagline, what and why, how, release and links; one h1, no skipped level, axe's page rules", async (id) => {
+    const product = productById(id)!;
+    await preloadSessions(...product.sessions.map((session) => session.path));
+    renderApp(`/products/${id}`);
+    await screen.findByTestId(`product-${id}`);
+    expect(screen.getByRole("heading", { level: 1, name: product.name })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe(`${product.name} — Product — sdlctools`));
+    expect(screen.getByTestId("product-hero")).toHaveTextContent(product.tagline);
+    expect(screen.getByTestId("product-what")).toHaveTextContent(product.summary);
+    for (const paragraph of product.why) expect(screen.getByTestId("product-what")).toHaveTextContent(paragraph);
+    const how = within(screen.getByTestId("product-how"));
+    for (const step of product.how) expect(how.getByRole("heading", { level: 3, name: step.title })).toBeInTheDocument();
+    const links = within(screen.getByTestId("product-links")).getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(links).toEqual([...product.links.map((link) => link.url), ...(product.guide === undefined ? [] : [`/blog/${product.guide}`])]);
+    if (product.code !== undefined) expect(screen.getByTestId("product-code-block-code").textContent).toContain(product.code.text.split("\n")[0]);
+    if (product.sessions.length > 0) expect(await screen.findByTestId("session-player", {}, { timeout: 15000 })).toHaveAttribute("data-session", product.sessions[0].path);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(skips()).toEqual([]);
+    await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
+  });
+
+  it("jira-sdlc: its plugin's release at the marketplace's tag, its skills, the install lines, and its three runs as tabs", async () => {
+    const user = userEvent.setup();
+    await preloadSessions(...productById("jira-sdlc")!.sessions.map((session) => session.path));
+    renderApp("/products/jira-sdlc");
+    await screen.findByTestId("product-jira-sdlc");
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.9.4");
+    const release = within(screen.getByTestId("product-release"));
+    expect(release.getByRole("link", { name: "sdlctools/plugins v0.10.0" })).toHaveAttribute("href", "https://github.com/sdlctools/plugins/releases/tag/v0.10.0");
+    expect(release.getByText("Apache-2.0")).toBeInTheDocument();
+    expect(within(screen.getByTestId("product-skills")).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "/jira-sdlc:handover",
+      "/jira-sdlc:jira-task-assigner",
+      "/jira-sdlc:jira-task-executor",
+      "/jira-sdlc:jira-task-qa",
+      "/jira-sdlc:jira-task-reviewer",
+      "/jira-sdlc:jst-install",
+      "/jira-sdlc:lead",
+    ]);
+    expect(screen.getByTestId("product-install")).toHaveTextContent("/plugin marketplace add sdlctools/plugins");
+    expect(screen.getByTestId("product-install")).toHaveTextContent("/plugin install jira-sdlc@sdlctools");
+    const tabs = within(screen.getByRole("tablist", { name: "Recorded sessions of jira-sdlc" }));
+    expect(tabs.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Plan", "Implement", "Review"]);
+    expect(await screen.findByTestId("session-player", {}, { timeout: 15000 })).toHaveAttribute("data-session", "sessions/jira-sdlc/jira-task-assigner.jsonl");
+    await user.click(tabs.getByRole("tab", { name: "Review" }));
+    await waitFor(() => expect(screen.getByTestId("session-player")).toHaveAttribute("data-session", "sessions/jira-sdlc/jira-task-reviewer.jsonl"));
+    expect(tabs.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("conversationjs: its packages on npm, the first to install, and its code", async () => {
+    renderApp("/products/conversationjs");
+    await screen.findByTestId("product-conversationjs");
+    const packages = within(screen.getByTestId("product-packages"));
+    expect(packages.getAllByRole("listitem")).toHaveLength(6);
+    expect(packages.getByRole("link", { name: "@conversationjs/react" })).toHaveAttribute("href", "https://www.npmjs.com/package/@conversationjs/react");
+    expect(screen.getByTestId("product-install")).toHaveTextContent("npm install @conversationjs/react");
+    expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("TranscriptPlayer");
+    expect(screen.queryByTestId("product-sessions")).toBeNull();
+  });
+
+  it("cedit: its release on PyPI, its own docs, and its guide on the Blog", async () => {
+    renderApp("/products/cedit");
+    await screen.findByTestId("product-cedit");
+    const release = within(screen.getByTestId("product-release"));
+    expect(release.getByText("0.3.6")).toBeInTheDocument();
+    expect(release.getByText(">=3.10")).toBeInTheDocument();
+    expect(screen.getByTestId("product-install")).toHaveTextContent("pipx install cedit");
+    expect(within(screen.getByTestId("product-links-hero")).getAllByRole("link").map((link) => link.textContent)).toEqual(["Docs", "Repository", "PyPI"]);
+    expect(screen.getByTestId("product-guide")).toHaveAttribute("href", "/blog/guides/cedit");
+  });
+
+  it("the marketplace: a live site with no versioned release, nothing to install", async () => {
+    renderApp("/products/marketplace");
+    await screen.findByTestId("product-marketplace");
+    expect(screen.getByTestId("product-no-release")).toHaveTextContent("No versioned release");
+    expect(screen.queryByTestId("product-install")).toBeNull();
+    expect(screen.queryByTestId("product-version")).toBeNull();
+  });
+
+  it("is in Hebrew under Hebrew: the chrome translated, the product's words marked as English", async () => {
+    await i18n.changeLanguage("he");
+    renderApp("/products/dream-cli");
+    await screen.findByTestId("product-dream-cli");
+    expect(screen.getByRole("heading", { level: 2, name: "איך זה עובד" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "dream-cli" }).querySelector("[lang='en']")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "כל המוצרים" })).toHaveAttribute("href", "/products");
+  });
+
+  it("is not found for a Lab project, which has no page, or an id no product has — and not to be indexed", async () => {
+    for (const id of ["sayit", "nothing-here"]) {
+      const { unmount } = renderApp(`/products/${id}`);
+      expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+      expect(screen.getByText("There is no product at this address.")).toBeInTheDocument();
+      await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex"));
+      unmount();
+    }
+  });
+});

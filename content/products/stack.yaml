@@ -1,0 +1,56 @@
+# The site's words about the stack plugin; its version, skills and install lines come from sdlctools/plugins.
+name: stack
+family: platform
+order: 2
+accent: 6
+tagline: Survey a project and build its ./stack, so every checkout runs its own instance of the app.
+summary: >-
+  A Claude Code plugin with two skills that give a project a ./stack: one tool that runs the app in the main
+  checkout every day and as instance N in any other checkout (an issue's worktree, a playground, a job's
+  environment), each on its own ports, data and names, side by side. With or without jira-sdlc. Bash only; on
+  Windows, inside WSL.
+why:
+  - >-
+    An agent working in a worktree checks its work by running the app there. Without its own instance it takes the
+    main checkout's ports, data and names, or doesn't run the app at all.
+  - >-
+    The stack plugin writes that tool for your project once, from what it reads in the repository, and tries it
+    end to end before handing it over. It never pushes.
+how:
+  - title: Survey
+    text: >-
+      /stack:survey reads the repo as a new team member would, decides its member repos once, asks at most four
+      questions, and writes stack.d/STACK.md: what runs, and what another checkout shares with the main checkout
+      or gets its own copy of.
+  - title: Build
+    text: >-
+      /stack:build writes ./stack and stack.d/ from the confirmed document (stack contract 3), then tries the
+      instance's whole lifecycle end to end, fixing what fails.
+  - title: Run
+    text: >-
+      ./stack start in the main checkout; in any other, ./stack start --instance auto --kind issue takes the lowest
+      free instance number, with its own ports, data and names.
+  - title: Deliver
+    text: >-
+      Each skill commits on a local branch (stack/survey, stack/build) and names it in its last line. Delivering it
+      is yours, or your host's: jira-sdlc pushes it and opens the pull request.
+code:
+  language: bash
+  text: |
+    ./stack start                                   # the main checkout's app
+    ./stack start --instance auto --kind issue      # in another checkout: the lowest free N of 16-31, recorded
+    ./stack status --instance auto                  # its first line names N
+    ./stack teardown --instance auto                # removes what N made (logs stay) and frees N
+sessions:
+  - path: sessions/stack/survey.jsonl
+    title: /stack:survey
+    label: Survey
+  - path: sessions/stack/build.jsonl
+    title: /stack:build
+    label: Build
+links:
+  docs: https://sdlctools.github.io/plugins/
+  marketplace: https://sdlctools.github.io/marketplace/plugins/stack
+  repo: https://github.com/sdlctools/plugins
+release:
+  plugins: stack

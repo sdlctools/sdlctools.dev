@@ -1,0 +1,45 @@
+# The site's words about dream-cli; its version is read from PyPI (yarn sync). Its guide is a Blog article.
+name: dream-cli
+family: libraries
+order: 2
+accent: 2
+tagline: Reads a directory's Claude Code sessions and proposes memory notes, each with quoted evidence.
+summary: >-
+  dream reads the sessions that ran in a directory, proposes memory notes, each with evidence quoted from the
+  transcripts, and writes the ones you tick into .dream/memory/, which your next sessions read through one line in
+  CLAUDE.md.
+why:
+  - >-
+    One read-only claude session reads many sessions at once, so it sees patterns no single session sees: the
+    correction you keep repeating, the failure that recurs, how you like things done.
+  - >-
+    Every quote it cites is looked up in the transcript line it names, and candidates without real evidence are
+    dropped. Nothing becomes memory until you tick it, and the memory is plain Markdown you can read, diff and
+    commit.
+how:
+  - title: Choose
+    text: dream init, once, ticks the folders dream may read sessions from; dream list numbers a project's sessions.
+  - title: Dream
+    text: >-
+      dream runs a headless, read-only claude session over the sessions not dreamt yet (the last 10 by default), and
+      dream show reports its candidates.
+  - title: Review
+    text: dream review ticks what should enter the memory, each note in a preview, then applies it.
+  - title: Remember
+    text: >-
+      Add @.dream/memory/MEMORY.md to the project's CLAUDE.md. dream prints the line; it never edits CLAUDE.md
+      itself.
+code:
+  language: bash
+  text: |
+    uv tool install dream-cli     # or: pipx install dream-cli
+    dream init                    # once: tick the folders dream may read sessions from
+    cd <your project>
+    dream --dry-run               # the digest of the last 10 sessions not dreamt yet (no model is called)
+    dream                         # dream over them: a headless, read-only claude session
+    dream review                  # tick what should enter the memory, then apply it
+guide: guides/dream-cli
+links:
+  repo: https://github.com/sdlctools/dream-cli
+release:
+  pypi: dream-cli

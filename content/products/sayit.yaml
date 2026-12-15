@@ -1,0 +1,10 @@
+# A Lab card: early work, no page of its own.
+name: sayit
+family: lab
+stage: proof-of-concept
+order: 1
+accent: 7
+tagline: Reads the agent's last message aloud.
+summary: >-
+  /sayit takes the message as it was shown, has Haiku rewrite it for the ear (no tables, bullets, links, code or
+  paths read out, every fact kept), speaks it with Kokoro-82M on the GPU, and plays it in the background.

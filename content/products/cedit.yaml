@@ -1,0 +1,45 @@
+# The site's words about cedit; its version is read from PyPI (yarn sync). Its own docs are linked, and a short
+# guide is a Blog article.
+name: cedit
+family: tools
+order: 1
+accent: 3
+tagline: Keeps local adaptations of vendored Markdown alive across upstream updates.
+summary: >-
+  A persistent block-level overlay, re-applied by a 3-way structural merge on the document's AST. Rewrite a vendored
+  file once, say a skill's bash fences for zsh, and every later sync re-applies your rewrite over whatever upstream
+  changed, and tells you precisely, per block and with all three versions, when upstream touched the same thing you
+  did. Alpha.
+why:
+  - >-
+    Vendored Markdown, a skill or a rules file, is copied to be adapted. The next upstream update then asks you to
+    choose between your changes and theirs.
+  - >-
+    cedit keeps both: your edits re-apply, even across moves and reflows; upstream's changes to blocks you didn't
+    touch flow in; and on a conflict the working file keeps your text until you decide. Never a silent clobber.
+how:
+  - title: Snapshot
+    text: cedit snapshot starts tracking a file (vendoring it if it isn't there yet). State lives in .cedit/; commit it.
+  - title: Adapt
+    text: Edit the file in place; cedit diff shows each adapted block against its base.
+  - title: Sync
+    text: >-
+      cedit sync --from <upstream> merges upstream in: your edits re-applied, untouched blocks updated, conflicts
+      reported per block.
+  - title: Resolve
+    text: cedit resolve shows all three versions of a conflict and takes the one you choose, local or upstream.
+code:
+  language: bash
+  text: |
+    pipx install cedit
+    cedit snapshot skills/SKILL.md --from vendor/skills/SKILL.md
+    cedit diff
+    cedit sync --from vendor
+    cedit resolve skills/SKILL.md c564262de9cbba0f --take local
+    cedit status
+guide: guides/cedit
+links:
+  docs: https://sdlctools.github.io/cedit/
+  repo: https://github.com/sdlctools/cedit
+release:
+  pypi: cedit
