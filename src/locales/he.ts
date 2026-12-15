@@ -89,9 +89,6 @@ const he: typeof en = {
     title: "כל מה ש-sdlctools עושה",
     intro: "תוספים ל-Claude Code, ספריות, כלים וסקילים לעבודת תוכנה עם סוכני קוד. לכל אחד דף כאן, וקישורים לאתר, לתיעוד ולמאגר שלו.",
     description: "כל המוצרים של sdlctools: תוספים ל-Claude Code, ספריות, כלים וסקילים לעבודת תוכנה עם סוכני קוד, והמעבדה.",
-    familyEyebrow_one: "מוצר אחד",
-    familyEyebrow_two: "שני מוצרים",
-    familyEyebrow_other: "{{count}} מוצרים",
     families: {
       web: "פלטפורמות רשת",
       javascript: "ספריות JS/TS",

@@ -102,9 +102,6 @@ const en = {
     title: "Everything sdlctools makes",
     intro: "Claude Code plugins, libraries, tools and skills for software work with coding agents. Each has a page here, and links out to its own site, docs and repository.",
     description: "Every sdlctools product: Claude Code plugins, libraries, tools and skills for software work with coding agents, and the Lab.",
-    familyEyebrow_one: "{{count}} product",
-    familyEyebrow_two: "{{count}} products",
-    familyEyebrow_other: "{{count}} products",
     families: {
       web: "Web platforms",
       javascript: "JS/TS libraries",

@@ -38,7 +38,8 @@ describe("the products page (/products)", () => {
     const linksOf = (family: string) => within(screen.getByTestId(`products-family-${family}`)).getAllByRole("link").map((link) => link.getAttribute("href"));
     const web = within(screen.getByTestId("products-family-web"));
     expect(web.getByRole("heading", { level: 2, name: "Web platforms" })).toBeInTheDocument();
-    expect(web.getByText("1 product")).toBeInTheDocument();
+    // No count over a section: its name, its line, its cards.
+    expect(screen.queryByText(/^\d+ products?$/)).toBeNull();
     expect(linksOf("web").filter((href) => href?.startsWith("/"))).toEqual([]);
     expect(within(web.getByTestId("lab-card-jira-sdlc-web")).getByText("Lab")).toBeInTheDocument();
     expect(web.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
