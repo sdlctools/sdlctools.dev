@@ -4,7 +4,7 @@ import { matchRoutes, type RouteObject } from "react-router";
 import { PRODUCTS, productPath } from "./data/products";
 import { appRoutes } from "./routes";
 import { BLOG_FOLDERS } from "./views/blog/articles";
-import { SITE_NAV } from "./views/main/siteNav";
+import { SHOW_ABOUT, SITE_NAV } from "./views/main/siteNav";
 import { frameOf, titleKeyOf } from "./views/main/routeHandle";
 
 /** Every route, flattened with its path. */
@@ -24,14 +24,19 @@ describe("the route table", () => {
   });
 
   it("answers every section of the bar, and every product, with its own route, not the not-found one", () => {
-    for (const to of [...SITE_NAV.map((item) => item.to), ...PRODUCTS.map(productPath), "/about", "/settings"]) {
+    for (const to of [...SITE_NAV.map((item) => item.to), ...PRODUCTS.map(productPath), "/settings"]) {
       expect(leafOf(appRoutes, to), to).not.toBe("*");
       expect(titleKeyOf(handlesOf(to)), to).toBeDefined();
     }
   });
 
-  it("runs the home, products, product and About pages edge to edge, and the rest in the content's width", () => {
-    for (const to of ["/", "/products", "/products/jira-sdlc", "/about"]) expect(frameOf(handlesOf(to)), to).toBe("bleed");
+  it("has no About while it is hidden (`SHOW_ABOUT`): its address is the not-found page", () => {
+    expect(SHOW_ABOUT).toBe(false);
+    expect(leafOf(appRoutes, "/about")).toBe("*");
+  });
+
+  it("runs the home, products and product pages edge to edge, and the rest in the content's width", () => {
+    for (const to of ["/", "/products", "/products/jira-sdlc"]) expect(frameOf(handlesOf(to)), to).toBe("bleed");
     for (const to of ["/blog", "/settings", "/nowhere"]) expect(frameOf(handlesOf(to)), to).toBe("page");
   });
 

@@ -25,10 +25,11 @@ describe("the site's bar", () => {
     expect(barNav().getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
       ["Products", "/products"],
       ["Blog", "/blog"],
-      ["About", "/about"],
     ]);
     expect(barNav().getByRole("link", { name: "Products" })).toHaveAttribute("aria-current", "page");
-    expect(barNav().getByRole("link", { name: "About" })).not.toHaveAttribute("aria-current");
+    expect(barNav().getByRole("link", { name: "Blog" })).not.toHaveAttribute("aria-current");
+    // About is hidden for now (`SHOW_ABOUT`).
+    expect(barNav().queryByRole("link", { name: "About" })).toBeNull();
     expect(bar().getByRole("link", { name: "sdlctools on GitHub" })).toHaveAttribute("href", GITHUB_URL);
     expect(bar().getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
     expect(bar().getByRole("button", { name: "Toggle light and dark mode" })).toBeInTheDocument();
@@ -44,9 +45,9 @@ describe("the site's bar", () => {
 
   it("is in Hebrew under Hebrew, right to left", async () => {
     await i18n.changeLanguage("he");
-    renderApp("/about");
+    renderApp("/products");
     const nav = within(within(screen.getByTestId("site-header")).getByRole("navigation", { name: "ניווט ראשי" }));
-    expect(nav.getByRole("link", { name: "אודות" })).toHaveAttribute("aria-current", "page");
+    expect(nav.getByRole("link", { name: "מוצרים" })).toHaveAttribute("aria-current", "page");
     await waitFor(() => expect(document.documentElement).toHaveAttribute("dir", "rtl"));
   });
 
@@ -91,14 +92,15 @@ describe("the frame", () => {
 });
 
 describe("the footer", () => {
-  it("has the caption, every product, the site's pages and the brand elsewhere", () => {
-    renderApp("/about");
+  it("has the caption, every product, the site's pages (not the hidden About) and the brand elsewhere", () => {
+    renderApp("/products");
     const footer = within(screen.getByRole("contentinfo"));
     expect(footer.getByText("sdlctools: built by agents, for agents")).toHaveAttribute("lang", "en");
     const products = within(footer.getByRole("navigation", { name: "Products" }));
     expect(products.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(PRODUCTS.map((product) => `/products/${product.id}`));
     const site = within(footer.getByRole("navigation", { name: "Site" }));
     expect(site.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
+    expect(site.queryByRole("link", { name: "About" })).toBeNull();
     const elsewhere = within(footer.getByRole("navigation", { name: "Elsewhere" }));
     expect(elsewhere.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", GITHUB_URL);
     expect(elsewhere.getByRole("link", { name: "conversationjs.dev" })).toHaveAttribute("href", "https://conversationjs.dev");

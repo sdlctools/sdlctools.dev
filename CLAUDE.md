@@ -19,7 +19,7 @@ bar on top, a footer), and its templates, example screens and template blocks we
 | Home | `/` | `src/views/home/HomeMain.tsx`: the claim (the real session replayed under it, jira-sdlc's assigner planning CVJ-106, hidden for now: `SHOW_HERO_SESSION`), the products by family, the Lab (hidden for now: `SHOW_LAB`), the maker, the latest articles |
 | Products | `/products` | `src/views/products/ProductsMain.tsx`: every product by family, then the Lab (hidden for now: `SHOW_LAB`) |
 | A product | `/products/:productId` | `ProductMain.tsx`: what, why, how, its sessions or code, install, its release's facts, its links out |
-| About | `/about` | `src/views/about/AboutMain.tsx`: the story in the first person, how the products are made, one issue's three sessions |
+| About | `/about` | `src/views/about/AboutMain.tsx`: the story in the first person, how the products are made, one issue's three sessions. **Hidden for now** (`SHOW_ABOUT` in `src/views/main/siteNav.ts`): no route, no static page, no link in the bar, footer or home |
 | Blog | `/blog/*` | `src/views/blog/`: articles (`posts/`), a guide per product without docs (`guides/`) |
 | Settings | `/settings/appearance` | the theme, light/dark, the language |
 

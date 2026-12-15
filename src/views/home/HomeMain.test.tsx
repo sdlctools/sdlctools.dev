@@ -4,19 +4,22 @@ import { screen, waitFor, within } from "@testing-library/react";
 import i18n from "../../i18n";
 import { LAB, SHOW_LAB, productsByFamily } from "../../data/products";
 import { expectNoAxeViolations, PAGE_STRUCTURE_RULES } from "../../test/axe";
+import { SHOW_ABOUT } from "../main/siteNav";
 import { renderApp } from "../../test/renderApp";
 
-/* The home page (`/`): the claim (its replayed session hidden for now), the products by family (the Lab's own section hidden for now), the maker, the latest articles. */
+/* The home page (`/`): the claim (its replayed session hidden for now), the products by family (the Lab's own section hidden for now), the maker (About hidden for now), the latest articles. */
 
 describe("the home page", () => {
 
-  it("is the claim, the maker in a sentence, and the two calls", async () => {
+  it("is the claim, the maker in a sentence, and the call to the products (About's hidden for now)", async () => {
     renderApp("/");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Built by agents, for agents.");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByTestId("home-hero")).toHaveTextContent("I build Claude Code plugins");
     expect(screen.getByRole("link", { name: "See the products" })).toHaveAttribute("href", "/products");
-    expect(screen.getByRole("link", { name: "Read the story" })).toHaveAttribute("href", "/about");
+    expect(SHOW_ABOUT).toBe(false);
+    expect(screen.queryByRole("link", { name: "Read the story" })).toBeNull();
+    expect(document.querySelector('a[href="/about"]')).toBeNull();
     await waitFor(() => expect(document.title).toBe("Home — sdlctools"));
   });
 
@@ -58,9 +61,10 @@ describe("the home page", () => {
     expect(card.queryByRole("link", { name: "jira-sdlc web app" })).toBeNull();
   });
 
-  it("has the maker in a line, and the latest published articles, never a draft", () => {
+  it("has the maker in a line (no link to the hidden About), and the latest published articles, never a draft", () => {
     renderApp("/");
-    expect(within(screen.getByTestId("home-maker")).getByRole("link", { name: "The story" })).toHaveAttribute("href", "/about");
+    expect(screen.getByTestId("home-maker")).toHaveTextContent("One developer, many agents.");
+    expect(within(screen.getByTestId("home-maker")).queryByRole("link")).toBeNull();
     const articles = within(screen.getByTestId("home-articles"));
     const links = articles.getAllByRole("link").map((link) => link.getAttribute("href"));
     expect(links).toContain("/blog/posts/introducing-sdlctools");

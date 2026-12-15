@@ -6,6 +6,7 @@ import i18n from "../../i18n";
 import { expectNoAxeViolations, PAGE_STRUCTURE_RULES } from "../../test/axe";
 import { renderApp } from "../../test/renderApp";
 import { TEST_SITE_ENV } from "../../test/siteOperator";
+import { SHOW_ABOUT } from "../main/siteNav";
 
 /*
   The legal pages in a build that has them — Vitest's does
@@ -60,7 +61,8 @@ describe("the legal pages, in a build with a site operator", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Cookies Notice" })).toBeInTheDocument();
   });
 
-  it("are linked from About, which every build has", async () => {
+  // About is hidden for now (`SHOW_ABOUT`); these come back with it.
+  it.skipIf(!SHOW_ABOUT)("are linked from About, which every build has", async () => {
     const user = userEvent.setup();
     const { router } = renderApp("/about");
     const legal = screen.getByRole("region", { name: "Where to find it" });
@@ -70,7 +72,7 @@ describe("the legal pages, in a build with a site operator", () => {
     await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
   });
 
-  it("are linked from About in Hebrew", async () => {
+  it.skipIf(!SHOW_ABOUT)("are linked from About in Hebrew", async () => {
     await i18n.changeLanguage("he");
     renderApp("/about");
     const legal = screen.getByRole("region", { name: "איפה למצוא" });

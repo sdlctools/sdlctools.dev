@@ -24,7 +24,7 @@ echo 'SITE_PRIVACY_EMAIL=privacy@your-domain.example' >> .env.local   # git-igno
 ```
 
 or the same variable in the deploy's environment (it wins over the file). Then `yarn dev` / `yarn build` have
-`/privacy` and `/cookies` (and `/he/…`), inside the site's frame, linked from **About** and from the **footer** (its
+`/privacy` and `/cookies` (and `/he/…`), inside the site's frame, linked from **About** (hidden for now: `SHOW_ABOUT`) and from the **footer** (its
 *Site* column). Restart `yarn dev` after changing the file.
 
 - **Unset → no legal pages at all**: no route, no chunk, no link. `vite.config.ts` computes `legalPagesConfigured`

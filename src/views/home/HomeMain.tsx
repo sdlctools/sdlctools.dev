@@ -13,6 +13,7 @@ import { asAppLanguage } from "../../i18n";
 import { localizedTextOf } from "../../lib/localizedText";
 import { latestArticles } from "../blog/articles";
 import { useOwnPageHeading } from "../main/pageTitle";
+import { SHOW_ABOUT } from "../main/siteNav";
 import { BrandMark } from "../main/Wordmark";
 import { InLanguage } from "../shared/InLanguage";
 import { CardGrid, Eyebrow, LabCard, ProductCard, Section, Wrap } from "../site/parts";
@@ -22,7 +23,7 @@ import { Session } from "../site/Sessions";
 /** The hero's replayed session (`HERO_SESSION`), hidden for now: `true` brings it back, caption and link included. */
 const SHOW_HERO_SESSION: boolean = false;
 
-/** **The hero**: the claim (the page's `h1`), the maker in a sentence, the two calls; then, when shown, a real session, wide, on the brand's glow. */
+/** **The hero**: the claim (the page's `h1`), the maker in a sentence, the calls (the products; About's hidden for now: `SHOW_ABOUT`); then, when shown, a real session, wide, on the brand's glow. */
 const Hero = () => {
   const { t } = useTranslation();
   useOwnPageHeading();
@@ -59,9 +60,11 @@ const Hero = () => {
               <Button component={RouterLink} to="/products" variant="contained" disableElevation size="large" data-testid="home-products-call">
                 {t("home.primary")}
               </Button>
-              <Button component={RouterLink} to="/about" variant="outlined" color="inherit" size="large" sx={{ borderColor: "divider" }}>
-                {t("home.secondary")}
-              </Button>
+              {SHOW_ABOUT && (
+                <Button component={RouterLink} to="/about" variant="outlined" color="inherit" size="large" sx={{ borderColor: "divider" }}>
+                  {t("home.secondary")}
+                </Button>
+              )}
             </Stack>
           </Box>
         </Box>
@@ -156,9 +159,11 @@ export default function HomeMain() {
               </Typography>
               <Typography sx={{ color: "text.secondary", maxWidth: 720, lineHeight: 1.65 }}>{t("home.maker.text")}</Typography>
             </Box>
-            <Button component={RouterLink} to="/about" variant="outlined" color="inherit" sx={{ borderColor: "divider", flexShrink: 0, alignSelf: { xs: "flex-start", md: "center" } }}>
-              {t("home.maker.link")}
-            </Button>
+            {SHOW_ABOUT && (
+              <Button component={RouterLink} to="/about" variant="outlined" color="inherit" sx={{ borderColor: "divider", flexShrink: 0, alignSelf: { xs: "flex-start", md: "center" } }}>
+                {t("home.maker.link")}
+              </Button>
+            )}
           </Stack>
         </Wrap>
       </Box>
