@@ -147,6 +147,7 @@ const he: typeof en = {
       plugins: "ב-Claude Code: מוסיפים את החנות, ואז מתקינים את התוסף.",
       npm: "עם npm:",
       pypi: "עם pipx, בסביבה משלו:",
+      readme: "כפי שה-README שלו אומר:",
     },
     release: {
       eyebrow: "שחרור",

@@ -162,6 +162,7 @@ const en = {
       plugins: "In Claude Code: add the marketplace, then install the plugin.",
       npm: "With npm:",
       pypi: "With pipx, in an environment of its own:",
+      readme: "As its README has it:",
     },
     release: {
       eyebrow: "Release",

@@ -27,6 +27,7 @@ why: [Paragraphs.]
 how:                          # the steps of "How it works"
   - { title: Snapshot, text: … }
 code: { language: bash, text: … }                       # optional
+install: ["pip install cedit[extra]"]                   # optional: in place of the release's install line
 sessions: [{ path: sessions/…/….jsonl, title: …, label: … }]   # optional: recorded runs to replay
 guide: guides/cedit                                     # optional: its guide on the Blog
 links: { site: https://…, docs: https://…, marketplace: https://…, repo: https://… }

@@ -43,6 +43,8 @@ code:
     cl10n run    l10n/queue/queue.json -c 8
     cl10n render --langs he,ru
     cl10n status --langs he,ru
+install:
+  - "pip install markdown-localization[groq]"
 links:
   docs: https://github.com/sdlctools/cl10n/blob/main/cl10n/USERGUIDE.md
   repo: https://github.com/sdlctools/cl10n

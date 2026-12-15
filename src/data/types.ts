@@ -100,6 +100,8 @@ export type Product = {
   why: string[];
   how: ProductStep[];
   code?: CodeSample;
+  /** Install lines its content file writes, in place of its release's (a PyPI package's extra, say). */
+  install?: string[];
   /** Recorded sessions to replay, as tabs; none for most. */
   sessions: SessionRef[];
   /** The Blog article that is its guide, for a product with no docs of its own (`guides/dream-cli`). */

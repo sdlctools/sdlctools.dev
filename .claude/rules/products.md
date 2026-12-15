@@ -64,6 +64,7 @@ The file's name is the product's id and address (`/products/<id>`), kebab-case. 
 | `why` | required | — | Paragraphs |
 | `how` | required | — | Steps, `{ title, text }` each |
 | `code` | optional | — | `{ language, text }`: its use, as its README has it |
+| `install` | optional | — | Its install lines, one command each, in place of its release's (when its README installs it otherwise, e.g. with a PyPI extra: `pip install markdown-localization[groq]`); captioned "As its README has it" |
 | `sessions` | optional | — | `{ path, title, label }` each: a log under `content/sessions/`, the terminal's title, the tab's label |
 | `guide` | optional | — | A Blog article's path (`guides/<name>`), for a product with no docs of its own; must exist |
 | `links` | optional | optional | `site`, `docs`, `marketplace`, `repo`: https URLs. The package page (`npm`, `pypi`) comes from the release |
@@ -87,7 +88,7 @@ The hero (family, name as the `h1`, tagline, `Released`, version, license, the l
 sessions as tabs (`views/site/Sessions.tsx`: one at a time, lazily — conversationjs and each log are chunks of
 their own), what it is and why, how it works, its code, then **Release and links**: the install lines (plugins: the
 marketplace's `/plugin marketplace add` and `/plugin install <plugin>@<marketplace>`; npm: `npm install <first>`;
-PyPI: `pipx install <name>`), the release's facts (a plugin's `plugin.json` version — shown as written: v0.10.0's
+PyPI: `pipx install <name>`; or the content file's own `install` lines), the release's facts (a plugin's `plugin.json` version — shown as written: v0.10.0's
 manifests still say 0.9.4 for jira-sdlc —, the tag, the license, its skills; npm's packages; PyPI's version and
 Python), its latest GitHub release (`GithubReleaseFacts`, `views/products/ReleaseFacts.tsx`: the repository and tag
 linked to the release's page, the day it was published; its version and license too when no package gives them), and

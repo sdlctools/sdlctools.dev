@@ -188,6 +188,8 @@ tags: [claude]`),
     ["tags that aren't kebab-case words", released("tags: [Claude Code]"), /"tags" must be a list of distinct kebab-case words/],
     ["a tag twice", released("tags: [claude, claude]"), /"tags" must be a list of distinct kebab-case words/],
     ["a Lab card in a family that isn't one", "name: Idea\nfamily: gadgets\nstage: private\norder: 1\naccent: 7\ntagline: Soon.\nsummary: Early.\n", /"family" must be one of platform, plugins, libraries, tools, skills, lab/],
+    ["an empty install", released("install: []"), /"install" must be a list of at least one command, each on one line/],
+    ["an install line that isn't one line", released('install: ["a\\nb"]'), /"install" must be a list of at least one command, each on one line/],
     ["a bad npm name", released("release: { npm: [Not A Name] }"), /release\.npm must be a list of at least one npm package name/],
     ["code without a text", released("code: { language: bash }"), /code\.text must be a non-empty string/],
     ["not YAML", "name: [", /thing\.yaml: not valid YAML/],
@@ -195,6 +197,11 @@ tags: [claude]`),
   ])("refuses %s", async (_case, text, problem) => {
     const root = siteRoot({ "content/products/thing.yaml": text });
     expect((await problemsOf(() => contentOf(root))).join("\n")).toMatch(problem);
+  });
+
+  it("reads install lines written in place of the release's", () => {
+    const root = siteRoot({ "content/products/thing.yaml": released('release: { pypi: thing }\ninstall: ["pip install thing[extra]"]') });
+    expect(contentOf(root).products[0]).toMatchObject({ install: ["pip install thing[extra]"], releaseRequest: { pypi: "thing" } });
   });
 
   it("reads a GitHub release beside a package's, or on its own", () => {

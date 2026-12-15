@@ -157,7 +157,10 @@ describe("a product's page (/products/:id)", () => {
     const release = within(screen.getByTestId("product-release"));
     expect(release.getByText(">=3.11")).toBeInTheDocument();
     expect(release.getByText("MIT")).toBeInTheDocument();
-    expect(screen.getByTestId("product-install")).toHaveTextContent("pipx install markdown-localization");
+    // Its README's install line (a provider's extra), in place of PyPI's default, and said so.
+    expect(screen.getByTestId("product-install")).toHaveTextContent("pip install markdown-localization[groq]");
+    expect(screen.getByTestId("product-install")).not.toHaveTextContent("pipx");
+    expect(screen.getByText("As its README has it:")).toBeInTheDocument();
     expect(within(screen.getByTestId("product-github-release")).getByRole("link", { name: "sdlctools/cl10n v0.1.5" })).toHaveAttribute("href", "https://github.com/sdlctools/cl10n/releases/tag/v0.1.5");
     expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("cl10n plan");
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));

@@ -436,7 +436,7 @@ type ProductWords = Omit<Product, "release" | "github"> & { releaseRequest?: Rel
 
 export type Content = { products: ProductWords[]; lab: LabProject[] };
 
-const RELEASED_KEYS = ["name", "family", "order", "accent", "tags", "tagline", "summary", "why", "how", "code", "sessions", "guide", "links", "release"] as const;
+const RELEASED_KEYS = ["name", "family", "order", "accent", "tags", "tagline", "summary", "why", "how", "code", "install", "sessions", "guide", "links", "release"] as const;
 const LAB_KEYS = ["name", "family", "order", "accent", "tagline", "summary", "stage", "links"] as const;
 /** The links a content file writes; a package's page (npm, PyPI) comes from its release. */
 const WRITTEN_LINKS: readonly LinkKind[] = LINK_KINDS.filter((kind) => kind !== "npm" && kind !== "pypi");
@@ -533,6 +533,17 @@ const codeOf = (object: Json, shown: string, problems: string[]): CodeSample | u
   const body = typeof value.text === "string" ? value.text.replace(/\s+$/, "") : "";
   if (body.trim() === "") problems.push(`${shown}: code.text must be a non-empty string`);
   return { language, text: body };
+};
+
+/** `install`: the lines to install it with, one command each, in place of its release's (`pipx install <name>`). */
+const installOf = (object: Json, shown: string, problems: string[]): string[] | undefined => {
+  const value = object.install;
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.length === 0 || !value.every((line) => typeof line === "string" && line.trim() !== "" && !line.includes("\n"))) {
+    problems.push(`${shown}: "install" must be a list of at least one command, each on one line`);
+    return undefined;
+  }
+  return value.map((line: string) => line.trim());
 };
 
 const sessionsOf = (object: Json, shown: string, contentDir: string, problems: string[]): SessionRef[] => {
@@ -665,6 +676,7 @@ export const readContent = (contentDir: string, articlesDir: string): Content =>
     }
     unknownKeys(data, RELEASED_KEYS, shown, problems);
     const code = codeOf(data, shown, problems);
+    const install = installOf(data, shown, problems);
     const { request: releaseRequest, github: githubRequest } = releaseOf(data, shown, problems);
     let guide: string | undefined;
     if (data.guide !== undefined) {
@@ -679,6 +691,7 @@ export const readContent = (contentDir: string, articlesDir: string): Content =>
       why: textList(data, "why", shown, problems),
       how: stepsOf(data, shown, problems),
       ...(code !== undefined && { code }),
+      ...(install !== undefined && { install }),
       sessions: sessionsOf(data, shown, contentDir, problems),
       ...(guide !== undefined && { guide }),
       ...(releaseRequest !== undefined && { releaseRequest }),

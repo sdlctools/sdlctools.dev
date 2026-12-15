@@ -115,7 +115,8 @@ export default function ProductMain() {
         <NotFoundMain message={t("product.notFound")} />
       </Wrap>
     );
-  const install = product.release?.install;
+  // Its own lines when its content file writes them, else its release's.
+  const install = product.install ?? product.release?.install;
 
   return (
     <Box data-testid={`product-${product.id}`}>
@@ -178,7 +179,7 @@ export default function ProductMain() {
               <Box sx={{ mb: 4 }}>
                 <SubHeading>{t("product.install.title")}</SubHeading>
                 <Typography variant="body2" sx={{ color: "text.secondary", mb: 1.5 }}>
-                  {t(`product.install.${product.release!.source}`)}
+                  {product.install !== undefined || product.release === undefined ? t("product.install.readme") : t(`product.install.${product.release.source}`)}
                 </Typography>
                 <CommandBox lines={install} testId="product-install" />
               </Box>
