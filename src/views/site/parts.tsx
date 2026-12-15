@@ -211,7 +211,8 @@ export const LabCard = ({ project, headingLevel = "h3" }: { project: LabProject;
         <En>{project.name}</En>
       </Typography>
       <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.6 }}>
-        <En>{project.tagline}</En> <En>{project.summary}</En>
+        {/* One English run: two would be reordered by a right-to-left paragraph under Hebrew. */}
+        <En>{`${project.tagline} ${project.summary}`}</En>
       </Typography>
       {link !== undefined && (
         <Link href={link.url} target="_blank" rel="noopener" underline="hover" variant="body2" sx={{ fontWeight: 600, mt: "auto" }}>

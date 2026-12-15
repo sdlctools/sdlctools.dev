@@ -77,6 +77,9 @@ describe("the home page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("נבנים על ידי סוכנים, בשביל סוכנים.");
     const card = within(screen.getByTestId("product-card-cedit"));
     expect(card.getByText(/Keeps local adaptations/).closest("[lang='en']")).not.toBeNull();
+    // A Lab card's tagline and summary are one English run, so a right-to-left paragraph doesn't reorder them.
+    const lab = within(screen.getByTestId("lab-card-jira-sdlc-web")).getByText(/^The control plane for every jira-sdlc project\. A read model/);
+    expect(lab).toHaveAttribute("lang", "en");
   });
 
   it("has one h1, no skipped heading level, and passes axe's page rules", async () => {
