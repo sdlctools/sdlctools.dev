@@ -57,7 +57,7 @@ describe("the home page", () => {
     const card = within(within(screen.getByTestId("home-family-platform")).getByTestId("lab-card-jira-sdlc-web"));
     expect(card.getByText("Lab")).toBeInTheDocument();
     expect(card.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
-    expect(card.getByRole("link", { name: "Repository" })).toHaveAttribute("href", "https://github.com/sdlctools/jira-sdlc-web");
+    expect(card.getByRole("link", { name: "Repository" })).toHaveAttribute("href", "https://github.com/sdlctools/jira-sdlc");
     expect(card.queryByRole("link", { name: "jira-sdlc web app" })).toBeNull();
   });
 

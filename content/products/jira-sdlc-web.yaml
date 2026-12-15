@@ -1,5 +1,5 @@
-# A Lab card in the Platform section: its repository is public; still in development (its README: history today,
-# skill runs next).
+# A Lab card in the Platform section, in development: no release yet. Its link is the parent repository,
+# sdlctools/jira-sdlc, not the app's own (jira-sdlc-web).
 name: jira-sdlc web app
 family: platform
 stage: in-development
@@ -10,4 +10,4 @@ summary: >-
   A read model and a launcher: Jira and git stay the system of record. It syncs them, profiles the sessions'
   transcripts (tokens, turns and tools per skill run), and shows every managed project together.
 links:
-  repo: https://github.com/sdlctools/jira-sdlc-web
+  repo: https://github.com/sdlctools/jira-sdlc
