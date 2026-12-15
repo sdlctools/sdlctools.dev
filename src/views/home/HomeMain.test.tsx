@@ -43,6 +43,8 @@ describe("the home page", () => {
     expect(within(screen.getByTestId("product-card-jira-sdlc")).getByTestId("product-card-jira-sdlc-version")).toHaveTextContent("v0.11.0");
     expect(within(screen.getByTestId("product-card-cedit")).getByTestId("product-card-cedit-version")).toHaveTextContent("v0.3.6");
     expect(section.getByRole("link", { name: "All products" })).toHaveAttribute("href", "/products");
+    // A line between one family and the next.
+    expect(section.getAllByTestId("home-family-divider")).toHaveLength(productsByFamily().length - 1);
   });
 
   it("hides the Lab's own section for now, its cards kept in the data", () => {

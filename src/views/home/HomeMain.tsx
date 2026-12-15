@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -120,7 +121,7 @@ export default function HomeMain() {
       <Hero />
 
       <Section id="home-products" eyebrow={t("home.products.eyebrow")} title={t("home.products.title")} intro={t("home.products.intro")} more={{ to: "/products", label: t("home.products.all") }} testId="home-products">
-        <Stack spacing={{ xs: 5, md: 6 }}>
+        <Stack spacing={{ xs: 5, md: 7 }} divider={<Divider flexItem aria-hidden data-testid="home-family-divider" />}>
           {productsByFamily().map(({ family, products, lab }) => (
             <Box key={family} sx={{ display: "grid", gap: { xs: 2, md: 4 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 3fr)" } }} data-testid={`home-family-${family}`}>
               <Box>
