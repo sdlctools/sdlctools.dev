@@ -11,7 +11,7 @@ describe("blogRouteMeta", () => {
   it("describes an article, its share image as the published file's URL", () => {
     expect(blogRouteMeta(at("/blog/posts/introducing-sdlctools"), "en")).toEqual({
       title: "Introducing sdlctools",
-      description: expect.stringMatching(/^sdlctools: Claude Code plugins/),
+      description: expect.stringMatching(/^sdlctools: a web platform, libraries/),
       kind: "article",
       published: "2026-12-15",
       modified: "2026-12-15",

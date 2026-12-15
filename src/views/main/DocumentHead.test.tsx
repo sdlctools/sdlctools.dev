@@ -76,7 +76,7 @@ describe("the document's head", () => {
     vi.stubEnv("VITE_SITE_URL", "https://example.org");
     renderApp("/blog/posts/introducing-sdlctools");
     await waitFor(() => expect(document.title).toBe("Introducing sdlctools — Blog — sdlctools"));
-    expect(content('meta[name="description"]')).toMatch(/^sdlctools: Claude Code plugins/);
+    expect(content('meta[name="description"]')).toMatch(/^sdlctools: a web platform, libraries/);
     expect(content('meta[property="og:type"]')).toBe("article");
     expect(content('meta[property="og:title"]')).toBe("Introducing sdlctools");
     expect(content('meta[property="article:published_time"]')).toBe("2026-12-15");
@@ -91,7 +91,7 @@ describe("the document's head", () => {
     await i18n.changeLanguage("he");
     renderApp("/blog/posts/introducing-sdlctools");
     await waitFor(() => expect(document.title).toBe("היכרות עם sdlctools — בלוג — sdlctools"));
-    expect(content('meta[name="description"]')).toMatch(/^sdlctools: תוספים ל-Claude Code/);
+    expect(content('meta[name="description"]')).toMatch(/^sdlctools: פלטפורמת רשת, ספריות/);
     expect(content('meta[property="og:site_name"]')).toBe(he.app.brandText);
     expect(content('meta[property="og:locale"]')).toBe("he_IL");
     expect(content('meta[property="og:image:alt"]')).toMatch(/^הסמל של sdlctools/);
