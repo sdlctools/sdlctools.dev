@@ -94,15 +94,17 @@ const he: typeof en = {
     familyEyebrow_other: "{{count}} מוצרים",
     families: {
       web: "פלטפורמות רשת",
-      javascript: "ספריות JavaScript/TypeScript",
+      javascript: "ספריות JS/TS",
       python: "חבילות Python",
       plugins: "תוספים ל-Claude Code",
+      skills: "סקילים לעוזרי קוד",
     },
     familyText: {
       web: "אתרים ואפליקציות בדפדפן.",
       javascript: "חבילות לבנות עליהן.",
       python: "כלי שורת פקודה.",
       plugins: "תוספים שמריצים את העבודה ב-Claude Code.",
+      skills: "סקילים לעוזרי קוד, והמקום למצוא אותם.",
     },
   },
   lab: {

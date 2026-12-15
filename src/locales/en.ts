@@ -107,15 +107,17 @@ const en = {
     familyEyebrow_other: "{{count}} products",
     families: {
       web: "Web platforms",
-      javascript: "JavaScript/TypeScript libraries",
+      javascript: "JS/TS libraries",
       python: "Python packages",
       plugins: "Claude Code plugins",
+      skills: "Coding assistants skills",
     },
     familyText: {
       web: "Sites and apps in the browser.",
       javascript: "Packages to build on.",
       python: "Command-line tools.",
       plugins: "Plugins that run the work in Claude Code.",
+      skills: "Skills for coding assistants, and where to find them.",
     },
   },
   /** The Lab: early or unreleased work, a card each, no page. */

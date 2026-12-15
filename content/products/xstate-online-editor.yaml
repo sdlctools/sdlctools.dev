@@ -1,7 +1,7 @@
 # The site's words about xstate-online-editor, from its README. It is never published to a registry (its package is
 # private): its version is its repository's latest GitHub release (yarn sync).
 name: xstate-online-editor
-family: web
+family: javascript
 order: 2
 accent: 5
 tagline: XState machines written, drawn and simulated in the browser.

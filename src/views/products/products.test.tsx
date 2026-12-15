@@ -27,7 +27,7 @@ describe("the products page (/products)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Everything sdlctools makes" })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Products — sdlctools"));
     const families = productsByFamily();
-    expect(families.map((group) => group.family)).toEqual(["web", "javascript", "python", "plugins"]);
+    expect(families.map((group) => group.family)).toEqual(["web", "javascript", "python", "plugins", "skills"]);
     for (const { family, products, lab } of families) {
       const section = within(screen.getByTestId(`products-family-${family}`));
       expect(section.getAllByRole("listitem")).toHaveLength(products.length + lab.length);
@@ -38,13 +38,15 @@ describe("the products page (/products)", () => {
     const linksOf = (family: string) => within(screen.getByTestId(`products-family-${family}`)).getAllByRole("link").map((link) => link.getAttribute("href"));
     const web = within(screen.getByTestId("products-family-web"));
     expect(web.getByRole("heading", { level: 2, name: "Web platforms" })).toBeInTheDocument();
-    expect(web.getByText("3 products")).toBeInTheDocument();
-    expect(linksOf("web").filter((href) => href?.startsWith("/"))).toEqual(["/products/marketplace", "/products/xstate-online-editor"]);
+    expect(web.getByText("1 product")).toBeInTheDocument();
+    expect(linksOf("web").filter((href) => href?.startsWith("/"))).toEqual([]);
     expect(within(web.getByTestId("lab-card-jira-sdlc-web")).getByText("Lab")).toBeInTheDocument();
     expect(web.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
-    expect(linksOf("javascript")).toEqual(["/products/conversationjs"]);
+    expect(linksOf("javascript")).toEqual(["/products/conversationjs", "/products/xstate-online-editor"]);
     expect(linksOf("python")).toEqual(["/products/cedit", "/products/cl10n", "/products/dream-cli"]);
     expect(linksOf("plugins")).toEqual(["/products/jira-sdlc", "/products/stack"]);
+    expect(linksOf("skills")).toEqual(["/products/marketplace"]);
+    expect(screen.getByRole("heading", { level: 2, name: "Coding assistants skills" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Claude Code plugins" })).toBeInTheDocument();
     const lab = within(screen.getByTestId("products-lab"));
     expect(lab.getAllByRole("listitem")).toHaveLength(LAB.length);
@@ -58,7 +60,7 @@ describe("the products page (/products)", () => {
     expect(screen.getByTestId("product-card-cedit-version")).toHaveTextContent(/^PyPIv0\.3\.6$/);
     expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent(/^v0\.1\.0$/);
     expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent(/^v0\.1\.1$/);
-    expect(screen.getByRole("heading", { level: 2, name: "JavaScript/TypeScript libraries" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "JS/TS libraries" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Python packages" })).toBeInTheDocument();
     // The plugins carry their claude tag beside the version.
     expect(screen.getByTestId("product-card-jira-sdlc-tag-claude")).toHaveTextContent("claude");
@@ -193,7 +195,7 @@ describe("a product's page (/products/:id)", () => {
     renderApp("/products/xstate-online-editor");
     await screen.findByTestId("product-xstate-online-editor");
     expect(screen.getByRole("heading", { level: 1, name: "xstate-online-editor" })).toBeInTheDocument();
-    expect(productsByFamily().find((group) => group.family === "web")?.products.map((product) => product.id)).toContain("xstate-online-editor");
+    expect(productsByFamily().find((group) => group.family === "javascript")?.products.map((product) => product.id)).toEqual(["conversationjs", "xstate-online-editor"]);
     expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.1");
     expect(within(screen.getByTestId("product-tags")).getByText("Apache-2.0")).toBeInTheDocument();
     expect(screen.getByTestId("product-release-section")).toHaveTextContent("As its latest GitHub release says");
