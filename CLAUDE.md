@@ -1,7 +1,7 @@
 # sdlctools.dev
 
-The main site of **sdlctools** — "sdlctools: built by agents, for agents" — a dev house of one: Valentin Kantor builds
-tools for software work with coding agents, and Claude Code sessions plan, build and review them. The site is the
+The main site of **sdlctools** — "sdlctools: built by agents, for agents" — tools for software work with coding agents, which Claude Code
+sessions plan, build and review. (The maker's name and "a dev house of one" appear only on the About page.) The site is the
 brand's hub: the story, one showcase page per product (each linking out to the product's own site, docs, repository
 and package page), the Lab, and a Blog. Dark and terminal-native by default, after Linear and Vercel; light stays one
 click away. Published on GitHub Pages at **https://sdlctools.dev** (`sdlctools/sdlctools.dev`).

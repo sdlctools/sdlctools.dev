@@ -1,6 +1,6 @@
 # sdlctools.dev
 
-The main site of **sdlctools**, *built by agents, for agents*: a dev house of one making tools for software work with
+The main site of **sdlctools**, *built by agents, for agents*: tools for software work with
 coding agents. The story, a showcase page per product (jira-sdlc, stack, the marketplace, conversationjs, dream-cli,
 cedit, the skills), the Lab, and a Blog. React 19 + TypeScript + Vite, MUI 9, react-router 8, i18next (English and
 Hebrew), prerendered to static HTML for GitHub Pages at <https://sdlctools.dev>.

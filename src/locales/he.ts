@@ -9,7 +9,7 @@ const he: typeof en = {
     brandText: "sdlctools",
     caption: "sdlctools: built by agents, for agents",
     description:
-      "sdlctools הוא בית פיתוח של אדם אחד: תוספים ל-Claude Code, ספריות, כלים וסקילים לעבודת תוכנה עם סוכני קוד. נבנה על ידי סוכנים, בשביל סוכנים.",
+      "sdlctools: תוספים ל-Claude Code, ספריות, כלים וסקילים לעבודת תוכנה עם סוכני קוד. נבנה על ידי סוכנים, בשביל סוכנים.",
     shareImageAlt: "הסמל של sdlctools, אריח בצבע מנטה ועליו שורת פקודה, לצד המילה sdlctools בגופן קבוע רוחב על רקע כמעט שחור.",
   },
   nav: {
@@ -58,10 +58,9 @@ const he: typeof en = {
     home: "לדף הבית",
   },
   home: {
-    eyebrow: "sdlctools · בית פיתוח של אדם אחד",
-    title: "כלים לעבודת תוכנה עם סוכני קוד.",
-    titleAccent: "נבנים על ידי סוכנים, בשביל סוכנים.",
-    lede: "אני ולנטין קנטור. אני בונה תוספים ל-Claude Code, ספריות, כלים וסקילים, ושיחות של Claude Code מתכננות, בונות וסוקרות אותם יחד איתי.",
+    eyebrow: "sdlctools",
+    title: "נבנים על ידי סוכנים, בשביל סוכנים.",
+    lede: "אני בונה תוספים ל-Claude Code, ספריות, כלים וסקילים, ושיחות של Claude Code מתכננות, בונות וסוקרות אותם יחד איתי.",
     primary: "למוצרים",
     secondary: "לסיפור",
     session: {
@@ -227,7 +226,7 @@ const he: typeof en = {
     },
   },
   footer: {
-    madeBy: "נבנה על ידי ולנטין קנטור, עם Claude Code.",
+    madeBy: "נבנה עם Claude Code.",
     products: "מוצרים",
     site: "האתר",
     elsewhere: "במקומות אחרים",

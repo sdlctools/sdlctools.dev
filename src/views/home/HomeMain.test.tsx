@@ -15,9 +15,9 @@ describe("the home page", () => {
 
   it("is the claim, the maker in a sentence, and the two calls", async () => {
     renderApp("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tools for software work with coding agents. Built by agents, for agents.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Built by agents, for agents.");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByTestId("home-hero")).toHaveTextContent("I'm Valentin Kantor.");
+    expect(screen.getByTestId("home-hero")).toHaveTextContent("I build Claude Code plugins");
     expect(screen.getByRole("link", { name: "See the products" })).toHaveAttribute("href", "/products");
     expect(screen.getByRole("link", { name: "Read the story" })).toHaveAttribute("href", "/about");
     await waitFor(() => expect(document.title).toBe("Home — sdlctools"));
@@ -72,7 +72,7 @@ describe("the home page", () => {
   it("is in Hebrew under Hebrew, the products' own words marked as English", async () => {
     await i18n.changeLanguage("he");
     renderApp("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("כלים לעבודת תוכנה עם סוכני קוד.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("נבנים על ידי סוכנים, בשביל סוכנים.");
     const card = within(screen.getByTestId("product-card-cedit"));
     expect(card.getByText(/Keeps local adaptations/).closest("[lang='en']")).not.toBeNull();
   });

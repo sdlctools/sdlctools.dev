@@ -12,7 +12,7 @@ const en = {
     caption: "sdlctools: built by agents, for agents",
     /** The site's description — every page's `<meta name="description">` with none of its own (`views/main/DocumentHead.tsx`). */
     description:
-      "sdlctools is a dev house of one: Claude Code plugins, libraries, tools and skills for software work with coding agents. Built by agents, for agents.",
+      "sdlctools: Claude Code plugins, libraries, tools and skills for software work with coding agents. Built by agents, for agents.",
     /** The words of the site's share image (`src/assets/share/default.png`), for a link preview. */
     shareImageAlt: "The sdlctools mark, a mint tile with a prompt, beside the word sdlctools in monospace on a near-black field.",
   },
@@ -70,10 +70,9 @@ const en = {
   },
   /** The home page (`views/home/HomeMain.tsx`). */
   home: {
-    eyebrow: "sdlctools · a dev house of one",
-    title: "Tools for software work with coding agents.",
-    titleAccent: "Built by agents, for agents.",
-    lede: "I'm Valentin Kantor. I build Claude Code plugins, libraries, tools and skills, and Claude Code sessions plan, build and review them with me.",
+    eyebrow: "sdlctools",
+    title: "Built by agents, for agents.",
+    lede: "I build Claude Code plugins, libraries, tools and skills, and Claude Code sessions plan, build and review them with me.",
     primary: "See the products",
     secondary: "Read the story",
     session: {
@@ -246,7 +245,7 @@ const en = {
   },
   /** The site's footer (`views/main/SiteFooter.tsx`). */
   footer: {
-    madeBy: "Made by Valentin Kantor, with Claude Code.",
+    madeBy: "Made with Claude Code.",
     products: "Products",
     site: "Site",
     elsewhere: "Elsewhere",

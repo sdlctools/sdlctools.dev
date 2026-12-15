@@ -47,10 +47,7 @@ const Hero = () => {
               tabIndex={-1}
               sx={{ outline: "none", fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1.02, fontSize: { xs: "2.75rem", sm: "3.75rem", md: "4.5rem" }, textWrap: "balance" }}
             >
-              {t("home.title")}{" "}
-              <Box component="span" sx={{ color: "text.secondary" }}>
-                {t("home.titleAccent")}
-              </Box>
+              {t("home.title")}
             </Typography>
           </Box>
           <Box sx={{ minWidth: 0 }}>
