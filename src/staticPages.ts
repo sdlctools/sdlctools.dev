@@ -1,6 +1,7 @@
 import { PRODUCTS, productPath } from "./data/products";
 import { blogStaticPaths } from "./views/blog/blogStaticPages";
 import { LEGAL_ROUTES } from "./views/legal/legalPages";
+import { SHOW_ABOUT } from "./views/main/siteNav";
 
 /**
  * **The pages a static build writes** (`yarn build:static`,
@@ -15,8 +16,8 @@ import { LEGAL_ROUTES } from "./views/legal/legalPages";
  * what it is; those reach the app through the host's fallback.
  */
 export const STATIC_PAGE_SOURCES: readonly (() => readonly string[])[] = [
-  // The front page, the products and About.
-  () => ["/", "/products", "/about"],
+  // The front page, the products and About (while it is shown: `SHOW_ABOUT`).
+  () => ["/", "/products", ...(SHOW_ABOUT ? ["/about"] : [])],
   // A page per released product (a Lab project has none).
   () => PRODUCTS.map(productPath),
   // The Blog: its index, folders and published articles.

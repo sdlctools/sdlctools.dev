@@ -10,7 +10,7 @@ import { monospaceOf } from "../../design-system/theme";
 import { PRODUCTS, productPath } from "../../data/products";
 import { LEGAL_ROUTES } from "../legal/legalPages";
 import { En } from "../site/parts";
-import { GITHUB_URL } from "./siteNav";
+import { GITHUB_URL, SHOW_ABOUT } from "./siteNav";
 import { Wordmark } from "./Wordmark";
 
 /** A column of the footer: a heading and its links, as a named navigation. */
@@ -72,7 +72,7 @@ export const SiteFooter = () => {
             {[
               <Internal key="products" to="/products">{t("nav.products")}</Internal>,
               <Internal key="blog" to="/blog">{t("nav.blog")}</Internal>,
-              <Internal key="about" to="/about">{t("nav.about")}</Internal>,
+              ...(SHOW_ABOUT ? [<Internal key="about" to="/about">{t("nav.about")}</Internal>] : []),
               <Internal key="settings" to="/settings">{t("shell.settings")}</Internal>,
               ...LEGAL_ROUTES.map(({ page, path, title }) => (
                 <Internal key={page} to={path}>

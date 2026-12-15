@@ -10,9 +10,10 @@ import { LEGAL_ROUTES } from "./views/legal/legalPages";
 /* The one list of pages a static build writes (`yarn build:static`, `.claude/rules/static-pages.md`). */
 
 describe("staticPagePaths", () => {
-  it("lists the front page, the products, each released product, About and every published Blog page, each once", () => {
+  it("lists the front page, the products, each released product and every published Blog page, each once (not the hidden About)", () => {
     const paths = staticPagePaths();
-    expect(paths.slice(0, 3)).toEqual(["/", "/products", "/about"]);
+    expect(paths.slice(0, 2)).toEqual(["/", "/products"]);
+    expect(paths).not.toContain("/about");
     expect(paths).toEqual(expect.arrayContaining(PRODUCTS.map(productPath)));
     expect(paths).toEqual(expect.arrayContaining(["/products/jira-sdlc", "/products/conversationjs", "/products/cedit"]));
     for (const project of LAB) expect(paths, project.id).not.toContain(`/products/${project.id}`);

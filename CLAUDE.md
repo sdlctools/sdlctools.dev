@@ -16,10 +16,10 @@ bar on top, a footer), and its templates, example screens and template blocks we
 
 | Page | Route | Screen |
 | --- | --- | --- |
-| Home | `/` | `src/views/home/HomeMain.tsx`: the claim over a real session replayed (jira-sdlc's assigner planning CVJ-106), the products by family, the Lab, the maker, the latest articles |
-| Products | `/products` | `src/views/products/ProductsMain.tsx`: every product by family, then the Lab |
+| Home | `/` | `src/views/home/HomeMain.tsx`: the claim (the real session replayed under it, jira-sdlc's assigner planning CVJ-106, hidden for now: `SHOW_HERO_SESSION`), the products by family, the Lab (hidden for now: `SHOW_LAB`), the maker, the latest articles |
+| Products | `/products` | `src/views/products/ProductsMain.tsx`: every product by family, then the Lab (hidden for now: `SHOW_LAB`) |
 | A product | `/products/:productId` | `ProductMain.tsx`: what, why, how, its sessions or code, install, its release's facts, its links out |
-| About | `/about` | `src/views/about/AboutMain.tsx`: the story in the first person, how the products are made, one issue's three sessions |
+| About | `/about` | `src/views/about/AboutMain.tsx`: the story in the first person, how the products are made, one issue's three sessions. **Hidden for now** (`SHOW_ABOUT` in `src/views/main/siteNav.ts`): no route, no static page, no link in the bar, footer or home |
 | Blog | `/blog/*` | `src/views/blog/`: articles (`posts/`), a guide per product without docs (`guides/`) |
 | Settings | `/settings/appearance` | the theme, light/dark, the language |
 
@@ -29,8 +29,8 @@ Dev only, by address: `/dev/design` (the gallery), `/dev/theme-editor`, and unde
 
 One content file per product, `content/products/<id>.yaml` (strict: unknown keys fail), plus **released facts read at
 build time**: `yarn sync` reads sdlctools/plugins at the tag in `products.config.json` (its public tarball, or
-`MARKETPLACE_DIR=<checkout>`), npm's registry and PyPI's JSON API, caches them in `.cache/` (gitignored), and writes
-`src/generated/products.ts` (gitignored). It runs before `dev` and `build`; a fetch that fails fails it, naming the URL.
+`MARKETPLACE_DIR=<checkout>`), npm's registry, PyPI's JSON API and GitHub's latest releases, caches them in
+`.cache/` (gitignored), and writes `src/generated/products.ts` (gitignored). It runs before `dev` and `build`; a fetch that fails fails it, naming the URL.
 **The tests never read the network**: every `pretest*` runs `yarn sync:fixtures` (the same content, the facts from
 `scripts/products/fixtures/`, into `products.fixtures.ts`, which Vitest uses in place of `products.ts`).
 `.claude/rules/products.md` is the whole story.
@@ -44,7 +44,7 @@ Yarn classic (1.22); never `npm install` here. Node 24 (the sync is TypeScript r
 
 ```bash
 yarn              # install
-yarn sync         # the released facts → src/generated/products.ts (--refresh: ask npm and PyPI again)
+yarn sync         # the released facts → src/generated/products.ts (--refresh: ask npm, PyPI and GitHub again)
 yarn dev          # http://localhost:5177 (strictPort: 5173, 5174 and 5176 are other apps')
 yarn mdx-editor   # the same, with the MDX editor on
 yarn test:run     # every test once (unit, ui, and scripts: the sync, in plain Node), on the fixtures
@@ -55,8 +55,10 @@ DEPLOY_TARGET=gh VITE_SITE_URL=https://sdlctools.dev yarn build:static && yarn c
 yarn theme:bootstrap <id>   # a new theme from a registered one
 ```
 
-Before calling a change done: `yarn test:run`, `yarn lint` and `yarn build`; after a change to the Blog or the build,
-`yarn check:blog-build`; after a change to the head or anything a static page renders, the static build and its check.
+After each change, only its own tests (`yarn test:run <its test files>`, or `yarn test:run --changed`), then a local
+commit. The whole suite comes at the end of the round, before a push: `yarn test:run`, `yarn lint` and `yarn build`;
+after a change to the Blog or the build, `yarn check:blog-build`; after a change to the head or anything a static page
+renders, the static build and its check. (The workspace's `AGENTS.md`, *Working*, is the rule.)
 
 ## Where the detail is
 
@@ -109,4 +111,5 @@ light, English and Hebrew; collect console errors as well as screenshots. Stop t
 
 ## Git
 
-Repo `sdlctools/sdlctools.dev` (private for now), branch `main`. Commit and push only when asked.
+Repo `sdlctools/sdlctools.dev` (private for now), branch `main`. Commit each change locally once its tests pass; push
+only when asked.

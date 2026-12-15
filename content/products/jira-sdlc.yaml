@@ -1,9 +1,10 @@
 # The site's words about jira-sdlc. Its version, skills and install lines are read from
 # sdlctools/plugins at the tag in products.config.json (yarn sync). README.md, "The products", has the format.
 name: jira-sdlc
-family: platform
+family: plugins
 order: 1
 accent: 0
+tags: [claude]
 tagline: Plan Jira work into issues and git worktrees, implement each piece in parallel, then review and land the set.
 summary: >-
   A Claude Code plugin. You describe the work once: the assigner plans it into Jira issues, branches and

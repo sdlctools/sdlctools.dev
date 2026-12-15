@@ -10,6 +10,7 @@ import SettingsMain from "./views/settings/SettingsMain";
 import AboutMain from "./views/about/AboutMain";
 import { LEGAL_ROUTES } from "./views/legal/legalPages";
 import { blogRouteMeta, blogRoutePreload } from "./views/blog/blogRouteMeta";
+import { SHOW_ABOUT } from "./views/main/siteNav";
 import { MDX_EDITOR_ENABLED } from "./mdxEditor/enabled";
 
 /**
@@ -103,7 +104,8 @@ export const appRoutes: RouteObject[] = [
       // project has no page. A product's page describes itself to the head from the address (`meta`).
       { path: "/products", element: <ProductsMain />, handle: { title: "pages.products", description: "products.description", frame: "bleed" } },
       { path: "/products/:productId", element: <ProductMain />, handle: { title: "pages.product", meta: productRouteMeta, frame: "bleed" } },
-      { path: "/about", element: <AboutMain />, handle: { title: "pages.about", description: "about.description", frame: "bleed" } },
+      // About, hidden for now (`SHOW_ABOUT`): without its route, `/about` is the not-found page.
+      ...(SHOW_ABOUT ? [{ path: "/about", element: <AboutMain />, handle: { title: "pages.about", description: "about.description", frame: "bleed" } }] : []),
       // The Blog: one route for its index, folders and articles, read off the MDX files (`views/blog/`).
       {
         path: "/blog/*",

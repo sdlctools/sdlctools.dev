@@ -1,8 +1,9 @@
 # The site's words about the marketplace site. It has no release of its own: it is a live site.
 name: sdlctools marketplace
-family: platform
-order: 3
+family: skills
+order: 1
 accent: 4
+tags: [marketplace]
 tagline: The plugins' catalogue, with every skill's recorded session replayed.
 summary: >-
   The web page of the sdlctools Claude Code plugin marketplace: what it is and how to add it, its plugins, each

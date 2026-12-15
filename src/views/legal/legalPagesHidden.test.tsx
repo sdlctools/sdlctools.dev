@@ -4,6 +4,7 @@ import type { RouteObject } from "react-router";
 
 import { appRoutes } from "../../routes";
 import { renderApp } from "../../test/renderApp";
+import { SHOW_ABOUT } from "../main/siteNav";
 
 /*
   A build whose site operator is not configured — a fresh clone, a plain
@@ -27,12 +28,12 @@ describe("a build with no site operator", () => {
   it("has no /privacy or /cookies route — each is the not-found page", async () => {
     expect(paths(appRoutes)).not.toContain("/privacy");
     expect(paths(appRoutes)).not.toContain("/cookies");
-    expect(paths(appRoutes)).toContain("/about");
+    expect(paths(appRoutes)).toContain("/products");
     renderApp("/privacy");
     expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
   });
 
-  it("links to neither from About", () => {
+  it.skipIf(!SHOW_ABOUT)("links to neither from About", () => {
     renderApp("/about");
     expect(screen.queryByTestId("about-legal")).toBeNull();
     expect(screen.queryByRole("link", { name: "Privacy Policy" })).toBeNull();
@@ -43,6 +44,6 @@ describe("a build with no site operator", () => {
     const footer = within(screen.getByRole("contentinfo"));
     expect(footer.queryByRole("link", { name: "Cookies Notice" })).toBeNull();
     expect(footer.queryByRole("link", { name: "Privacy Policy" })).toBeNull();
-    expect(within(footer.getByRole("navigation", { name: "Site" })).getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    expect(within(footer.getByRole("navigation", { name: "Site" })).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
   });
 });

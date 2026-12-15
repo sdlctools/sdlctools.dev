@@ -10,7 +10,7 @@ describe("blogPageMeta", () => {
       kind: "article",
       path: "posts/introducing-sdlctools",
       title: "Introducing sdlctools",
-      description: "sdlctools: Claude Code plugins, libraries, tools and skills for software work with coding agents. Built by agents, for agents.",
+      description: "sdlctools: a web platform, libraries, Python packages, Claude Code plugins and skills for software work with coding agents. Built by agents, for agents.",
       image: "posts/cover.png",
       imageAlt: expect.stringMatching(/^The sdlctools mark/),
       published: "2026-12-15",
@@ -23,7 +23,7 @@ describe("blogPageMeta", () => {
   it("is in the page's language: the Hebrew words, the English file where there is no Hebrew one", () => {
     expect(blogPageMeta("posts/introducing-sdlctools", "he")).toMatchObject({
       title: "היכרות עם sdlctools",
-      description: expect.stringMatching(/^sdlctools: תוספים ל-Claude Code/),
+      description: expect.stringMatching(/^sdlctools: פלטפורמת רשת, ספריות/),
       image: "posts/cover.png",
       imageAlt: expect.stringMatching(/^הסמל של sdlctools/),
     });

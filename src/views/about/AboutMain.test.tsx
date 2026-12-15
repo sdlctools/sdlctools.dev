@@ -5,10 +5,12 @@ import i18n from "../../i18n";
 import { expectNoAxeViolations, PAGE_STRUCTURE_RULES } from "../../test/axe";
 import { renderApp } from "../../test/renderApp";
 import { preloadSessions } from "../../test/sessions";
+import { SHOW_ABOUT } from "../main/siteNav";
 
 /* About (`/about`): the story in the maker's words, how the products are made, one issue's three sessions, and where else to look. */
 
-describe("About", () => {
+// About is hidden for now (`SHOW_ABOUT`: no route); these come back with it.
+describe.skipIf(!SHOW_ABOUT)("About", () => {
   // The player and its logs loaded ahead, so the page never suspends on them (`src/test/sessions.ts`).
   beforeAll(() => preloadSessions("sessions/jira-sdlc/jira-task-assigner.jsonl", "sessions/jira-sdlc/jira-task-executor.jsonl", "sessions/jira-sdlc/jira-task-reviewer.jsonl"));
 

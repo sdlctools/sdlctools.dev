@@ -70,7 +70,7 @@ yarn check:static-build                                         holds dist/ to i
 ```
 
 - **Which pages: `staticPagePaths()` in `src/staticPages.ts`, the one list** — `STATIC_PAGE_SOURCES`, each a function
-  returning unprefixed app paths: `["/", "/products", "/about"]`, each released product's page (`PRODUCTS`, `products.md`), then `blogStaticPaths` (`views/blog/blogStaticPages.ts`: the
+  returning unprefixed app paths: `["/", "/products", "/about"]` (`/about` only while `SHOW_ABOUT`), each released product's page (`PRODUCTS`, `products.md`), then `blogStaticPaths` (`views/blog/blogStaticPages.ts`: the
   index, every folder, every published article). **A page joins with one line there**: a path, or its module's own
   function (which may return `[]` when the build turns its feature off — the legal pages do so). Each path is written
   in every language. Only pages that are the same for every reader: never a record of the reader's, a form, a
@@ -147,6 +147,7 @@ always safe.
 
 GitHub Pages at the custom domain `sdlctools.dev`: `public/CNAME` ships the name, the site is at the domain's root
 (`BASE_PATH` unset or `/`), and `.github/workflows/pages.yml` builds with `DEPLOY_TARGET=gh` and
-`VITE_SITE_URL=https://sdlctools.dev`, then runs `check:static-build` and `check:blog-build` before deploying. Locally:
+`VITE_SITE_URL=https://sdlctools.dev` (and the workflow's `GITHUB_TOKEN` for the sync's GitHub API calls, `headersFor`),
+then runs `check:static-build` and `check:blog-build` before deploying. Locally:
 `DEPLOY_TARGET=gh VITE_SITE_URL=https://sdlctools.dev yarn build:static && yarn check:static-build`.
 

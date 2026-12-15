@@ -70,9 +70,10 @@ const en = {
   },
   /** The home page (`views/home/HomeMain.tsx`). */
   home: {
-    eyebrow: "sdlctools",
-    title: "Built by agents, for agents.",
-    lede: "I build Claude Code plugins, libraries, tools and skills, and Claude Code sessions plan, build and review them with me.",
+    /** The hero's `h1`, in two lines: the second in the brand's colour. */
+    title: { lead: "Built by agents", accent: "for agents" },
+    /** The hero's illustration, to a screen reader (`views/home/HeroIllustration.tsx`). */
+    illustration: "A terminal, and around it three agents, plan, build and review, working in a loop.",
     primary: "See the products",
     secondary: "Read the story",
     session: {
@@ -102,20 +103,19 @@ const en = {
     title: "Everything sdlctools makes",
     intro: "Claude Code plugins, libraries, tools and skills for software work with coding agents. Each has a page here, and links out to its own site, docs and repository.",
     description: "Every sdlctools product: Claude Code plugins, libraries, tools and skills for software work with coding agents, and the Lab.",
-    familyEyebrow_one: "{{count}} product",
-    familyEyebrow_two: "{{count}} products",
-    familyEyebrow_other: "{{count}} products",
     families: {
-      platform: "Platform",
-      libraries: "Libraries",
-      tools: "Tools",
-      skills: "Skills",
+      web: "Web platforms",
+      javascript: "JS/TS libraries",
+      python: "Python packages",
+      plugins: "Claude Code plugins",
+      skills: "Coding assistants skills",
     },
     familyText: {
-      platform: "Claude Code plugins that run the work, and their catalogue.",
-      libraries: "Packages to build on, and what they make of an agent's sessions.",
-      tools: "Command-line tools for the files agents read.",
-      skills: "Agent Skills, one folder each.",
+      web: "Sites and apps in the browser.",
+      javascript: "Packages to build on.",
+      python: "Command-line tools.",
+      plugins: "Plugins that run the work in Claude Code.",
+      skills: "Skills for coding assistants, and where to find them.",
     },
   },
   /** The Lab: early or unreleased work, a card each, no page. */
@@ -126,6 +126,7 @@ const en = {
     badge: "Lab",
     stages: {
       "proof-of-concept": "Proof of concept",
+      "in-development": "In development",
       private: "Private for now",
     },
   },
@@ -159,6 +160,7 @@ const en = {
       plugins: "In Claude Code: add the marketplace, then install the plugin.",
       npm: "With npm:",
       pypi: "With pipx, in an environment of its own:",
+      readme: "As its README has it:",
     },
     release: {
       eyebrow: "Release",
@@ -167,11 +169,14 @@ const en = {
         plugins: "As the plugin's manifests say at the marketplace's release tag, read when this site was built.",
         npm: "As npm's registry says, read when this site was built.",
         pypi: "As PyPI says, read when this site was built.",
+        github: "As its latest GitHub release says, read when this site was built.",
       },
       none: "No versioned release: use it from its repository or its site.",
       version: "Version",
       listed: "(the marketplace lists {{version}})",
       in: "Released in",
+      github: "On GitHub",
+      published: "Published",
       license: "License",
       python: "Python",
       skills_one: "{{count}} skill",
@@ -197,7 +202,8 @@ const en = {
     label: "Recorded session: {{title}}",
     play: "Play",
     pause: "Pause",
-    restart: "Play again",
+    toStart: "To the start",
+    toEnd: "To the end",
   },
   /** The site's shared words (`views/site/parts.tsx`). */
   site: {
