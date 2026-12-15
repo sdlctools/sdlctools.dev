@@ -1,6 +1,10 @@
-import { use } from "react";
-import { TranscriptPlayer } from "@conversationjs/react";
+import { use, type ReactNode } from "react";
+import { Terminal, useTranscriptPlayer } from "@conversationjs/react";
 import "@conversationjs/react/styles.css";
+import FastForwardRounded from "@mui/icons-material/FastForwardRounded";
+import FastRewindRounded from "@mui/icons-material/FastRewindRounded";
+import PauseRounded from "@mui/icons-material/PauseRounded";
+import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
 import Box from "@mui/material/Box";
 import { useTheme, type Theme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
@@ -31,6 +35,13 @@ const terminalColours = (theme: Theme) => {
   };
 };
 
+/** A title-bar button, drawn as the library draws its own (`cvj-button`). */
+const TitleButton = ({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) => (
+  <button type="button" className="cvj-button" aria-label={label} title={label} onClick={onClick} disabled={disabled}>
+    {children}
+  </button>
+);
+
 /**
  * **A recorded session, replayed** — a real run (masked:
  * `docs/sessions-review.md`) in a terminal by
@@ -39,14 +50,21 @@ const terminalColours = (theme: Theme) => {
  * page's `Suspense`. The window stays left to right, as a terminal is; its
  * rows scroll like a terminal's (`scrollback`: scrolled up, it stays where the
  * reader put it, so a session can be read back while it plays), twice as fast
- * as recorded, played once: it stays on its last screen, and the restart
- * button plays it again; paused and settled under reduced motion (the
- * player's own).
+ * as recorded, played once: it stays on its last screen, and play plays it
+ * again from the start; paused and settled under reduced motion (the
+ * player's own). The title bar's buttons are this site's, on the library's
+ * hook (`useTranscriptPlayer`), in a player's order: `<<` to the start
+ * (playing on if it was), play or pause, `>>` to the end (paused there, the
+ * whole session on screen); each is disabled where it already is.
  */
 const SessionPlayer = ({ path, title, rows = 18 }: { path: string; title: string; rows?: number }) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const log = use(loadSession(path));
+  const player = useTranscriptPlayer(log, { speed: 2 });
+  const atStart = player.position <= 0;
+  const atEnd = player.status === "ended";
+  const icon = { fontSize: 16 } as const;
   return (
     <Box
       dir="ltr"
@@ -54,6 +72,7 @@ const SessionPlayer = ({ path, title, rows = 18 }: { path: string; title: string
       data-session={path}
       sx={{
         minWidth: 0,
+        "& .cvj-button:disabled": { opacity: 0.4, cursor: "default", bgcolor: "transparent" },
         "& .cvj-terminal": {
           ...terminalColours(theme),
           "--cvj-font": monospaceOf(theme),
@@ -62,15 +81,32 @@ const SessionPlayer = ({ path, title, rows = 18 }: { path: string; title: string
         },
       }}
     >
-      <TranscriptPlayer
-        source={log}
+      <Terminal
+        frame={player.frame}
         title={title}
         rows={rows}
-        speed={2}
         scrollback
-        showRestart
         label={t("session.label", { title })}
-        labels={{ play: t("session.play"), pause: t("session.pause"), restart: t("session.restart") }}
+        actions={
+          <>
+            <TitleButton label={t("session.toStart")} onClick={player.restart} disabled={atStart}>
+              <FastRewindRounded sx={icon} />
+            </TitleButton>
+            <TitleButton label={player.playing ? t("session.pause") : t("session.play")} onClick={player.toggle}>
+              {player.playing ? <PauseRounded sx={icon} /> : <PlayArrowRounded sx={icon} />}
+            </TitleButton>
+            <TitleButton
+              label={t("session.toEnd")}
+              onClick={() => {
+                player.pause();
+                player.skipToEnd();
+              }}
+              disabled={atEnd}
+            >
+              <FastForwardRounded sx={icon} />
+            </TitleButton>
+          </>
+        }
       />
     </Box>
   );

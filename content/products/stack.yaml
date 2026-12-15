@@ -1,8 +1,9 @@
 # The site's words about the stack plugin; its version, skills and install lines come from sdlctools/plugins.
 name: stack
-family: platform
+family: plugins
 order: 2
 accent: 6
+tags: [claude]
 tagline: Survey a project and build its ./stack, so every checkout runs its own instance of the app.
 summary: >-
   A Claude Code plugin with two skills that give a project a ./stack: one tool that runs the app in the main

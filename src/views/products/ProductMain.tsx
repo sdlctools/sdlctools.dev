@@ -12,12 +12,13 @@ import { useTranslation } from "react-i18next";
 
 import { CodeBlock } from "../../design-system/components/content";
 import { monospaceOf } from "../../design-system/theme";
-import { licenseOf, productById, versionOf, type Product, type Release } from "../../data/products";
+import { licenseOf, packageLicenseOf, productById, versionOf, type Product } from "../../data/products";
 import { useOwnPageHeading } from "../main/pageTitle";
 import NotFoundMain from "../main/NotFoundMain";
-import { CommandBox, En, Eyebrow, Section, Tag, Wrap } from "../site/parts";
+import { CommandBox, En, Eyebrow, Section, Tag, VersionBadge, Wrap } from "../site/parts";
 import { accentOf, tint } from "../site/style";
 import { SessionTabs } from "../site/Sessions";
+import { GithubReleaseFacts, ReleaseFacts } from "./ReleaseFacts";
 
 /** The direction-bearing arrow back, mirrored under a right-to-left language. */
 const BackIcon = () => {
@@ -29,8 +30,8 @@ const BackIcon = () => {
 const Hero = ({ product }: { product: Product }) => {
   const { t } = useTranslation();
   useOwnPageHeading();
-  const version = versionOf(product.release);
-  const license = licenseOf(product.release);
+  const version = versionOf(product);
+  const license = licenseOf(product);
   return (
     <Box
       component="section"
@@ -57,7 +58,12 @@ const Hero = ({ product }: { product: Product }) => {
         </Typography>
         <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1, mt: 3 }} data-testid="product-tags">
           <Tag colour={(theme) => accentOf(theme, product.accent)}>{t("product.released")}</Tag>
-          {version !== undefined && <Tag testId="product-version">v{version}</Tag>}
+          {product.tags.map((tag) => (
+            <Tag key={tag} testId={`product-tag-${tag}`}>
+              <En>{tag}</En>
+            </Tag>
+          ))}
+          {version !== undefined && <VersionBadge product={product} testId="product-version" />}
           {license !== undefined && <Tag>{license}</Tag>}
         </Stack>
         {product.links.length > 0 && (
@@ -80,115 +86,6 @@ const Hero = ({ product }: { product: Product }) => {
           </Stack>
         )}
       </Wrap>
-    </Box>
-  );
-};
-
-/** A fact of the release: its name and its value, a row of the list. */
-const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
-  <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "minmax(0, 11rem) minmax(0, 1fr)" }, gap: { xs: 0.25, sm: 2 }, py: 1.5, borderBlockEnd: "1px solid", borderColor: "divider" }}>
-    <Box component="dt" sx={{ color: "text.secondary", fontSize: "0.875rem" }}>
-      {label}
-    </Box>
-    <Box component="dd" sx={{ m: 0, minWidth: 0, fontSize: "0.9375rem" }}>
-      {children}
-    </Box>
-  </Box>
-);
-
-const Mono = ({ children }: { children: ReactNode }) => (
-  <Box component="code" dir="ltr" sx={(theme) => ({ fontFamily: monospaceOf(theme), fontSize: "0.875rem" })}>
-    {children}
-  </Box>
-);
-
-/** **What its release says**, read when the site was built: versions, where, license, and its skills or packages. */
-const ReleaseFacts = ({ release }: { release: Release }) => {
-  const { t } = useTranslation();
-  if (release.source === "plugins") {
-    return (
-      <Box component="dl" sx={{ m: 0 }} data-testid="product-release">
-        <Fact label={t("product.release.version")}>
-          <Mono>{release.version ?? "—"}</Mono>
-          {release.listedVersion !== undefined && release.listedVersion !== release.version && (
-            <Typography component="span" variant="body2" sx={{ color: "text.secondary", marginInlineStart: 1 }}>
-              {t("product.release.listed", { version: release.listedVersion })}
-            </Typography>
-          )}
-        </Fact>
-        <Fact label={t("product.release.in")}>
-          <Link href={release.releaseUrl} target="_blank" rel="noopener" underline="hover">
-            <Mono>
-              {release.repo} {release.ref}
-            </Mono>
-          </Link>
-        </Fact>
-        {release.license !== undefined && (
-          <Fact label={t("product.release.license")}>
-            <Mono>{release.license}</Mono>
-          </Fact>
-        )}
-        <Fact label={t("product.release.skills", { count: release.skills.length })}>
-          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 0.5 }} data-testid="product-skills">
-            {release.skills.map((skill) => (
-              <li key={skill.name}>
-                <Mono>{skill.invocation}</Mono>
-              </li>
-            ))}
-          </Box>
-        </Fact>
-      </Box>
-    );
-  }
-  if (release.source === "npm") {
-    return (
-      <Box component="dl" sx={{ m: 0 }} data-testid="product-release">
-        <Fact label={t("product.release.in")}>npm</Fact>
-        <Fact label={t("product.release.packages", { count: release.packages.length })}>
-          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1 }} data-testid="product-packages">
-            {release.packages.map((item) => (
-              <li key={item.name}>
-                <Link href={item.url} target="_blank" rel="noopener" underline="hover">
-                  <Mono>{item.name}</Mono>
-                </Link>{" "}
-                <Mono>{item.version}</Mono>
-                {item.description !== undefined && (
-                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                    <En>{item.description}</En>
-                  </Typography>
-                )}
-              </li>
-            ))}
-          </Box>
-        </Fact>
-        {release.packages[0]?.license !== undefined && (
-          <Fact label={t("product.release.license")}>
-            <Mono>{release.packages[0].license}</Mono>
-          </Fact>
-        )}
-      </Box>
-    );
-  }
-  return (
-    <Box component="dl" sx={{ m: 0 }} data-testid="product-release">
-      <Fact label={t("product.release.version")}>
-        <Mono>{release.version}</Mono>
-      </Fact>
-      <Fact label={t("product.release.in")}>
-        <Link href={release.url} target="_blank" rel="noopener" underline="hover">
-          PyPI <Mono>{release.package}</Mono>
-        </Link>
-      </Fact>
-      {release.requiresPython !== undefined && (
-        <Fact label={t("product.release.python")}>
-          <Mono>{release.requiresPython}</Mono>
-        </Fact>
-      )}
-      {release.license !== undefined && (
-        <Fact label={t("product.release.license")}>
-          <Mono>{release.license}</Mono>
-        </Fact>
-      )}
     </Box>
   );
 };
@@ -218,7 +115,8 @@ export default function ProductMain() {
         <NotFoundMain message={t("product.notFound")} />
       </Wrap>
     );
-  const install = product.release?.install;
+  // Its own lines when its content file writes them, else its release's.
+  const install = product.install ?? product.release?.install;
 
   return (
     <Box data-testid={`product-${product.id}`}>
@@ -274,21 +172,23 @@ export default function ProductMain() {
         </Section>
       )}
 
-      <Section id="release" eyebrow={t("product.release.eyebrow")} title={t("product.release.title")} intro={product.release === undefined ? undefined : t(`product.release.read.${product.release.source}`)} testId="product-release-section">
+      <Section id="release" eyebrow={t("product.release.eyebrow")} title={t("product.release.title")} intro={product.release !== undefined ? t(`product.release.read.${product.release.source}`) : product.github !== undefined ? t("product.release.read.github") : undefined} testId="product-release-section">
         <Box sx={{ display: "grid", gap: { xs: 5, md: 8 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 3fr) minmax(0, 2fr)" } }}>
           <Box sx={{ minWidth: 0 }}>
             {install !== undefined && (
               <Box sx={{ mb: 4 }}>
                 <SubHeading>{t("product.install.title")}</SubHeading>
                 <Typography variant="body2" sx={{ color: "text.secondary", mb: 1.5 }}>
-                  {t(`product.install.${product.release!.source}`)}
+                  {product.install !== undefined || product.release === undefined ? t("product.install.readme") : t(`product.install.${product.release.source}`)}
                 </Typography>
                 <CommandBox lines={install} testId="product-install" />
               </Box>
             )}
-            {product.release !== undefined ? (
-              <ReleaseFacts release={product.release} />
-            ) : (
+            {product.release !== undefined && <ReleaseFacts release={product.release} />}
+            {product.github !== undefined && (
+              <GithubReleaseFacts release={product.github} withVersion={product.release === undefined} withLicense={packageLicenseOf(product.release) === undefined} />
+            )}
+            {product.release === undefined && product.github === undefined && (
               <Typography sx={{ color: "text.secondary" }} data-testid="product-no-release">
                 {t("product.release.none")}
               </Typography>

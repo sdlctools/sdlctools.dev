@@ -1,37 +1,35 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 
 import i18n from "../../i18n";
-import { LAB, productsByFamily } from "../../data/products";
+import { LAB, SHOW_LAB, productsByFamily } from "../../data/products";
 import { expectNoAxeViolations, PAGE_STRUCTURE_RULES } from "../../test/axe";
+import { SHOW_ABOUT } from "../main/siteNav";
 import { renderApp } from "../../test/renderApp";
-import { preloadSessions } from "../../test/sessions";
 
-/* The home page (`/`): the claim over a replayed session, the products by family, the Lab, the maker, the latest articles. */
+/* The home page (`/`): the claim (its replayed session hidden for now), the products by family (the Lab's own section hidden for now), the maker (About hidden for now), the latest articles. */
 
 describe("the home page", () => {
-  // The player and its logs loaded ahead, so the page never suspends on them (`src/test/sessions.ts`).
-  beforeAll(() => preloadSessions("sessions/jira-sdlc/jira-task-assigner.jsonl"));
 
-  it("is the claim, the maker in a sentence, and the two calls", async () => {
+  it("is the claim, its illustration, and the call to the products (About's hidden for now)", async () => {
     renderApp("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Built by agents, for agents.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Built by agents for agents");
+    expect(screen.getByTestId("home-hero")).not.toHaveTextContent("sdlctools");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByTestId("home-hero")).toHaveTextContent("I build Claude Code plugins");
+    expect(screen.getByRole("img", { name: "A terminal, and around it three agents, plan, build and review, working in a loop." })).toBe(screen.getByTestId("home-illustration"));
+    expect(screen.getByTestId("home-hero")).not.toHaveTextContent("I build Claude Code plugins");
     expect(screen.getByRole("link", { name: "See the products" })).toHaveAttribute("href", "/products");
-    expect(screen.getByRole("link", { name: "Read the story" })).toHaveAttribute("href", "/about");
+    expect(SHOW_ABOUT).toBe(false);
+    expect(screen.queryByRole("link", { name: "Read the story" })).toBeNull();
+    expect(document.querySelector('a[href="/about"]')).toBeNull();
     await waitFor(() => expect(document.title).toBe("Home — sdlctools"));
   });
 
-  it("replays jira-sdlc's assigner planning CVJ-106 in a conversationjs terminal, once, with a restart", async () => {
+  it("hides the replayed session for now: no player, no caption, no link to the three runs", () => {
     renderApp("/");
-    const player = await screen.findByTestId("session-player", {}, { timeout: 15000 });
-    expect(player).toHaveAttribute("data-session", "sessions/jira-sdlc/jira-task-assigner.jsonl");
-    expect(player).toHaveAttribute("dir", "ltr");
-    expect(within(player).getByRole("button", { name: /^(Play|Pause)$/ })).toBeInTheDocument();
-    const figure = within(screen.getByTestId("home-session"));
-    expect(figure.getByText(/jira-sdlc's assigner plans issue CVJ-106/)).toBeInTheDocument();
-    expect(figure.getByRole("link", { name: "All three runs of CVJ-106" })).toHaveAttribute("href", "/products/jira-sdlc");
+    expect(screen.queryByTestId("home-session")).toBeNull();
+    expect(screen.queryByTestId("session-player")).toBeNull();
+    expect(screen.queryByRole("link", { name: "All three runs of CVJ-106" })).toBeNull();
   });
 
   it("shows the product family by family, each card a link to its page with its version", () => {
@@ -42,26 +40,34 @@ describe("the home page", () => {
       const group = within(screen.getByTestId(`home-family-${family}`));
       for (const product of products) expect(group.getByRole("link", { name: product.name })).toHaveAttribute("href", `/products/${product.id}`);
     }
-    expect(within(screen.getByTestId("product-card-jira-sdlc")).getByTestId("product-card-jira-sdlc-version")).toHaveTextContent("v0.9.4");
+    expect(within(screen.getByTestId("product-card-jira-sdlc")).getByTestId("product-card-jira-sdlc-version")).toHaveTextContent("v0.11.0");
     expect(within(screen.getByTestId("product-card-cedit")).getByTestId("product-card-cedit-version")).toHaveTextContent("v0.3.6");
     expect(section.getByRole("link", { name: "All products" })).toHaveAttribute("href", "/products");
+    // A line between one family and the next.
+    expect(section.getAllByTestId("home-family-divider")).toHaveLength(productsByFamily().length - 1);
   });
 
-  it("shows the Lab: each project marked Lab with its stage, and no page of its own", () => {
+  it("hides the Lab's own section for now, its cards kept in the data", () => {
     renderApp("/");
-    const lab = within(screen.getByTestId("home-lab"));
-    for (const project of LAB) {
-      const card = within(lab.getByTestId(`lab-card-${project.id}`));
-      expect(card.getByText("Lab")).toBeInTheDocument();
-      expect(card.queryByRole("link", { name: project.name })).toBeNull();
-    }
-    expect(within(lab.getByTestId("lab-card-sayit")).getByTestId("lab-card-sayit-stage")).toHaveTextContent("Proof of concept");
-    expect(within(lab.getByTestId("lab-card-jira-sdlc-web")).getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("Private for now");
+    expect(SHOW_LAB).toBe(false);
+    expect(screen.queryByTestId("home-lab")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "In the Lab" })).toBeNull();
+    expect(screen.queryByTestId("lab-card-sayit")).toBeNull();
+    expect(LAB.map((project) => [project.id, project.stage])).toEqual([["sayit", "proof-of-concept"]]);
   });
 
-  it("has the maker in a line, and the latest published articles, never a draft", () => {
+  it("shows the jira-sdlc web app among the web platforms, released: a link to its page, its GitHub release's version", () => {
     renderApp("/");
-    expect(within(screen.getByTestId("home-maker")).getByRole("link", { name: "The story" })).toHaveAttribute("href", "/about");
+    const card = within(within(screen.getByTestId("home-family-web")).getByTestId("product-card-jira-sdlc-web"));
+    expect(card.getByRole("link", { name: "jira-sdlc web app" })).toHaveAttribute("href", "/products/jira-sdlc-web");
+    expect(card.getByTestId("product-card-jira-sdlc-web-version")).toHaveTextContent(/^v0\.1\.0$/);
+    expect(card.queryByText("Lab")).toBeNull();
+  });
+
+  it("has the maker in a line (no link to the hidden About), and the latest published articles, never a draft", () => {
+    renderApp("/");
+    expect(screen.getByTestId("home-maker")).toHaveTextContent("One developer, many agents.");
+    expect(within(screen.getByTestId("home-maker")).queryByRole("link")).toBeNull();
     const articles = within(screen.getByTestId("home-articles"));
     const links = articles.getAllByRole("link").map((link) => link.getAttribute("href"));
     expect(links).toContain("/blog/posts/introducing-sdlctools");
@@ -72,14 +78,14 @@ describe("the home page", () => {
   it("is in Hebrew under Hebrew, the products' own words marked as English", async () => {
     await i18n.changeLanguage("he");
     renderApp("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("נבנים על ידי סוכנים, בשביל סוכנים.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("נבנים על ידי סוכנים בשביל סוכנים");
     const card = within(screen.getByTestId("product-card-cedit"));
     expect(card.getByText(/Keeps local adaptations/).closest("[lang='en']")).not.toBeNull();
+    expect(within(screen.getByTestId("product-card-jira-sdlc-web")).getByText(/^The control plane for every jira-sdlc project\./).closest("[lang='en']")).not.toBeNull();
   });
 
   it("has one h1, no skipped heading level, and passes axe's page rules", async () => {
     renderApp("/");
-    await screen.findByTestId("session-player", {}, { timeout: 15000 });
     const levels = screen.getAllByRole("heading").map((heading) => Number(heading.tagName.slice(1)));
     const skips = levels.filter((level, index) => index > 0 && level > levels[index - 1] + 1);
     expect(skips).toEqual([]);

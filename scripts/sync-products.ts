@@ -5,9 +5,10 @@
   Runs before `yarn dev` and `yarn build` (their `pre*` scripts).
 
     yarn sync                                      the words in content/products/, the released facts from the
-                                                   plugins repo's pinned tag (products.config.json), npm and PyPI,
-                                                   through .cache/ (the tarball kept, a registry's answer a day)
-    yarn sync --refresh                            the same, asking npm and PyPI again whatever the cache holds
+                                                   plugins repo's pinned tag (products.config.json), npm, PyPI and
+                                                   GitHub's latest releases, through .cache/ (the tarball kept, a
+                                                   registry's or GitHub's answer a day)
+    yarn sync --refresh                            the same, asking npm, PyPI and GitHub again whatever the cache holds
     MARKETPLACE_DIR=../plugins yarn sync           the plugins from a local checkout, as it is
     yarn sync:fixtures                             the released facts from scripts/products/fixtures/, never the
                                                    network → src/generated/products.fixtures.ts (the tests' data)
@@ -36,7 +37,7 @@ try {
     refresh: args.includes("--refresh"),
     marketplaceDir: fixtures ? undefined : process.env.MARKETPLACE_DIR,
   });
-  const source = fixtures ? "the fixtures" : `npm, PyPI${plugins === undefined ? "" : ` and the plugins from ${FROM[plugins.from]}${plugins.from === "dir" ? ` (${plugins.dir})` : ""}`}`;
+  const source = fixtures ? "the fixtures" : `npm, PyPI, GitHub${plugins === undefined ? "" : ` and the plugins from ${FROM[plugins.from]}${plugins.from === "dir" ? ` (${plugins.dir})` : ""}`}`;
   console.log(
     `sync: ${catalog.products.length} products and ${catalog.lab.length} in the Lab, released facts from ${source} → ${relative(root, out)}${written ? "" : " (unchanged)"}`,
   );

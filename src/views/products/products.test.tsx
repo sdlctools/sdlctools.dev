@@ -10,7 +10,7 @@ import { preloadSessions } from "../../test/sessions";
 
 /*
   The products page and each product's page, over the fixtures' released
-  facts (`yarn sync:fixtures`: the plugins at v0.10.0, npm's and PyPI's
+  facts (`yarn sync:fixtures`: the plugins at v0.11.0, npm's and PyPI's
   answers in `scripts/products/fixtures/`) and the site's own words
   (`content/products/`).
 */
@@ -22,35 +22,65 @@ const skips = () => {
 };
 
 describe("the products page (/products)", () => {
-  it("is every released product as a card, by family, then the Lab", async () => {
+  it("is every released product as a card, by family (the Lab's own section hidden for now)", async () => {
     renderApp("/products");
     expect(screen.getByRole("heading", { level: 1, name: "Everything sdlctools makes" })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Products — sdlctools"));
     const families = productsByFamily();
-    expect(families.map((group) => group.family)).toEqual(["platform", "libraries", "tools", "skills"]);
-    for (const { family, products } of families) {
+    expect(families.map((group) => group.family)).toEqual(["web", "javascript", "python", "plugins", "skills"]);
+    for (const { family, products, lab } of families) {
       const section = within(screen.getByTestId(`products-family-${family}`));
-      expect(section.getAllByRole("listitem")).toHaveLength(products.length);
+      expect(section.getAllByRole("listitem")).toHaveLength(products.length + lab.length);
       for (const product of products) expect(section.getByRole("link", { name: product.name })).toHaveAttribute("href", `/products/${product.id}`);
     }
-    expect(screen.getByTestId("products-family-platform")).toHaveTextContent("3 products");
-    const lab = within(screen.getByTestId("products-lab"));
-    expect(lab.getAllByRole("listitem")).toHaveLength(LAB.length);
+    // Each section's products in their order, a link each.
+    const linksOf = (family: string) => within(screen.getByTestId(`products-family-${family}`)).getAllByRole("link").map((link) => link.getAttribute("href"));
+    const web = within(screen.getByTestId("products-family-web"));
+    expect(web.getByRole("heading", { level: 2, name: "Web platforms" })).toBeInTheDocument();
+    // No count over a section: its name, its line, its cards.
+    expect(screen.queryByText(/^\d+ products?$/)).toBeNull();
+    expect(linksOf("web")).toEqual(["/products/jira-sdlc-web"]);
+    expect(web.queryByText("Lab")).toBeNull();
+    expect(linksOf("javascript")).toEqual(["/products/conversationjs", "/products/xstate-online-editor"]);
+    expect(linksOf("python")).toEqual(["/products/cedit", "/products/cl10n", "/products/dream-cli"]);
+    expect(linksOf("plugins")).toEqual(["/products/jira-sdlc", "/products/stack"]);
+    expect(linksOf("skills")).toEqual(["/products/marketplace"]);
+    expect(screen.getByRole("heading", { level: 2, name: "Coding assistants skills" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Claude Code plugins" })).toBeInTheDocument();
+    // The Lab's own section is hidden for now (SHOW_LAB); its cards stay in the data.
+    expect(LAB.length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("products-lab")).toBeNull();
   });
 
   it("shows each card's version as its release says, none for a product with no release", () => {
     renderApp("/products");
-    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.1.0");
+    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.11.0");
+    // Published on a registry: a badge naming it, then the version; a plugin or a GitHub-only release: the version alone.
+    expect(screen.getByTestId("product-card-conversationjs-version")).toHaveTextContent(/^npmv0\.1\.6$/);
+    expect(screen.getByTestId("product-card-cedit-version")).toHaveTextContent(/^PyPIv0\.3\.6$/);
+    expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent(/^v0\.11\.0$/);
+    expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent(/^v0\.1\.1$/);
+    expect(screen.getByRole("heading", { level: 2, name: "JS/TS libraries" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Python packages" })).toBeInTheDocument();
+    // The plugins carry their claude tag beside the version.
+    expect(screen.getByTestId("product-card-jira-sdlc-tag-claude")).toHaveTextContent("claude");
+    expect(screen.getByTestId("product-card-stack-tag-claude")).toHaveTextContent("claude");
+    expect(screen.queryByTestId("product-card-cedit-tag-claude")).toBeNull();
     expect(screen.getByTestId("product-card-conversationjs-version")).toHaveTextContent("v0.1.6");
     expect(screen.getByTestId("product-card-dream-cli-version")).toHaveTextContent("v0.1.0");
+    expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent("v0.1.1");
     expect(screen.queryByTestId("product-card-marketplace-version")).toBeNull();
+    // No version: its tag in its place, not its family's name.
+    const marketplace = screen.getByTestId("product-card-marketplace");
+    expect(within(marketplace).getByTestId("product-card-marketplace-tag-marketplace")).toHaveTextContent("marketplace");
+    expect(marketplace).not.toHaveTextContent("Coding assistants skills");
   });
 
   it("is in Hebrew under Hebrew, and passes axe's page rules with no skipped heading level", async () => {
     await i18n.changeLanguage("he");
     renderApp("/products");
     expect(screen.getByRole("heading", { level: 1, name: "כל מה ש-sdlctools עושה" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "פלטפורמה" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "פלטפורמות רשת" })).toBeInTheDocument();
     expect(skips()).toEqual([]);
     await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
   });
@@ -83,9 +113,10 @@ describe("a product's page (/products/:id)", () => {
     await preloadSessions(...productById("jira-sdlc")!.sessions.map((session) => session.path));
     renderApp("/products/jira-sdlc");
     await screen.findByTestId("product-jira-sdlc");
-    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.9.4");
+    expect(screen.getByTestId("product-tag-claude")).toHaveTextContent("claude");
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.11.0");
     const release = within(screen.getByTestId("product-release"));
-    expect(release.getByRole("link", { name: "sdlctools/plugins v0.10.0" })).toHaveAttribute("href", "https://github.com/sdlctools/plugins/releases/tag/v0.10.0");
+    expect(release.getByRole("link", { name: "sdlctools/plugins v0.11.0" })).toHaveAttribute("href", "https://github.com/sdlctools/plugins/releases/tag/v0.11.0");
     expect(release.getByText("Apache-2.0")).toBeInTheDocument();
     expect(within(screen.getByTestId("product-skills")).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "/jira-sdlc:handover",
@@ -123,9 +154,37 @@ describe("a product's page (/products/:id)", () => {
     const release = within(screen.getByTestId("product-release"));
     expect(release.getByText("0.3.6")).toBeInTheDocument();
     expect(release.getByText(">=3.10")).toBeInTheDocument();
+    // Its GitHub release beside PyPI's: the tag and the day, no second version or license (PyPI gives them).
+    const github = within(screen.getByTestId("product-github-release"));
+    expect(github.getByRole("link", { name: "sdlctools/cedit v0.3.6" })).toHaveAttribute("href", "https://github.com/sdlctools/cedit/releases/tag/v0.3.6");
+    expect(github.getByText("2026-08-14")).toBeInTheDocument();
+    expect(github.queryByText("MIT")).toBeNull();
+    expect(github.queryByText("Version")).toBeNull();
     expect(screen.getByTestId("product-install")).toHaveTextContent("pipx install cedit");
     expect(within(screen.getByTestId("product-links-hero")).getAllByRole("link").map((link) => link.textContent)).toEqual(["Docs", "Repository", "PyPI"]);
     expect(screen.getByTestId("product-guide")).toHaveAttribute("href", "/blog/guides/cedit");
+  });
+
+  it("cl10n: a library on PyPI as markdown-localization, its latest GitHub release beside it, its guide on GitHub", async () => {
+    renderApp("/products/cl10n");
+    await screen.findByTestId("product-cl10n");
+    expect(screen.getByRole("heading", { level: 1, name: "cl10n" })).toBeInTheDocument();
+    expect(productsByFamily().find((group) => group.family === "python")?.products.map((product) => product.id)).toEqual(["cedit", "cl10n", "dream-cli"]);
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.5");
+    const release = within(screen.getByTestId("product-release"));
+    expect(release.getByText(">=3.11")).toBeInTheDocument();
+    expect(release.getByText("MIT")).toBeInTheDocument();
+    // Its README's install line (a provider's extra), in place of PyPI's default, and said so.
+    expect(screen.getByTestId("product-install")).toHaveTextContent("pip install markdown-localization[groq]");
+    expect(screen.getByTestId("product-install")).not.toHaveTextContent("pipx");
+    expect(screen.getByText("As its README has it:")).toBeInTheDocument();
+    expect(within(screen.getByTestId("product-github-release")).getByRole("link", { name: "sdlctools/cl10n v0.1.5" })).toHaveAttribute("href", "https://github.com/sdlctools/cl10n/releases/tag/v0.1.5");
+    expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("cl10n plan");
+    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(hrefs).toContain("https://github.com/sdlctools/cl10n/blob/main/cl10n/USERGUIDE.md");
+    expect(hrefs).toContain("https://github.com/sdlctools/cl10n");
+    expect(hrefs.some((href) => href?.includes("sdlctools/markdown-localization"))).toBe(false);
+    expect(hrefs).toContain("https://pypi.org/project/markdown-localization/");
   });
 
   it("the marketplace: a live site with no versioned release, nothing to install", async () => {
@@ -134,6 +193,43 @@ describe("a product's page (/products/:id)", () => {
     expect(screen.getByTestId("product-no-release")).toHaveTextContent("No versioned release");
     expect(screen.queryByTestId("product-install")).toBeNull();
     expect(screen.queryByTestId("product-version")).toBeNull();
+  });
+
+  it("xstate-online-editor: a library released only on GitHub, its version its latest release's, nothing to install", async () => {
+    renderApp("/products/xstate-online-editor");
+    await screen.findByTestId("product-xstate-online-editor");
+    expect(screen.getByRole("heading", { level: 1, name: "xstate-online-editor" })).toBeInTheDocument();
+    expect(productsByFamily().find((group) => group.family === "javascript")?.products.map((product) => product.id)).toEqual(["conversationjs", "xstate-online-editor"]);
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.1");
+    expect(within(screen.getByTestId("product-tags")).getByText("Apache-2.0")).toBeInTheDocument();
+    expect(screen.getByTestId("product-release-section")).toHaveTextContent("As its latest GitHub release says");
+    const github = within(screen.getByTestId("product-github-release"));
+    expect(github.getByText("0.1.1")).toBeInTheDocument();
+    expect(github.getByRole("link", { name: "sdlctools/xstate-online-editor v0.1.1" })).toHaveAttribute("href", "https://github.com/sdlctools/xstate-online-editor/releases/tag/v0.1.1");
+    expect(github.getByText("2026-12-12").closest("time")).toHaveAttribute("datetime", "2026-12-12");
+    expect(github.getByText("Apache-2.0")).toBeInTheDocument();
+    expect(screen.queryByTestId("product-no-release")).toBeNull();
+    expect(screen.queryByTestId("product-install")).toBeNull();
+    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(hrefs).toContain("https://sdlctools.github.io/xstate-online-editor/");
+    expect(hrefs).toContain("https://github.com/sdlctools/xstate-online-editor");
+    expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("yarn local");
+  });
+
+  it("the jira-sdlc web app: released with the platform, its version the platform's latest GitHub release", async () => {
+    renderApp("/products/jira-sdlc-web");
+    await screen.findByTestId("product-jira-sdlc-web");
+    expect(screen.getByRole("heading", { level: 1, name: "jira-sdlc web app" })).toBeInTheDocument();
+    expect(productsByFamily().find((group) => group.family === "web")?.products.map((product) => product.id)).toEqual(["jira-sdlc-web"]);
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.0");
+    expect(within(screen.getByTestId("product-tags")).getByText("Apache-2.0")).toBeInTheDocument();
+    const github = within(screen.getByTestId("product-github-release"));
+    expect(github.getByRole("link", { name: "sdlctools/jira-sdlc v0.1.0" })).toHaveAttribute("href", "https://github.com/sdlctools/jira-sdlc/releases/tag/v0.1.0");
+    expect(github.getByText("2026-12-15").closest("time")).toHaveAttribute("datetime", "2026-12-15");
+    expect(screen.queryByTestId("product-no-release")).toBeNull();
+    expect(screen.queryByTestId("product-install")).toBeNull();
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toContain("https://github.com/sdlctools/jira-sdlc");
+    expect(screen.getByTestId("product-code-block-code")).toHaveTextContent("git clone --recurse-submodules https://github.com/sdlctools/jira-sdlc.git");
   });
 
   it("is in Hebrew under Hebrew: the chrome translated, the product's words marked as English", async () => {

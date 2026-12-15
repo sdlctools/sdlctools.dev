@@ -15,7 +15,7 @@ brand site's frame, a bar on top and a footer, and kept what a page owes its rea
 
 ```text
 SkipLink
-SiteHeader     sticky, blurred: the wordmark (home) · Products, Blog, About (SITE_NAV, aria-current) ·
+SiteHeader     sticky, blurred: the wordmark (home) · Products, Blog, About (SITE_NAV, aria-current; About hidden for now: SHOW_ABOUT) ·
                GitHub · language · light/dark · Settings; under `md` (useShellCompact) a menu button opens a
                NavDrawer with the sections, Settings and GitHub, and a navigation closes it
 main           #main-content, named by the page's title; the hidden h1 unless the page renders its own

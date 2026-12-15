@@ -10,7 +10,7 @@ import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import { monospaceOf } from "../../design-system/theme";
-import { productPath, versionOf, type LabProject, type Product } from "../../data/products";
+import { productPath, registryOf, versionOf, type LabProject, type Product } from "../../data/products";
 import { InLanguage } from "../shared/InLanguage";
 import { accentOf, tint } from "./style";
 import { useCopy } from "./useCopy";
@@ -147,6 +147,44 @@ export const Tag = ({ children, colour, testId }: { children: ReactNode; colour?
   </Box>
 );
 
+/**
+ * **A product's version as a badge**: `npm | v0.1.6`, `PyPI | v0.3.6` (the
+ * registry it is published on, then the version, as a README's badge has
+ * them), or the version alone for a plugin or a GitHub-only release. None
+ * without a version.
+ */
+export const VersionBadge = ({ product, testId }: { product: Pick<Product, "release" | "github">; testId?: string }) => {
+  const version = versionOf(product);
+  const registry = registryOf(product);
+  if (version === undefined) return null;
+  if (registry === undefined) return <Tag testId={testId}>v{version}</Tag>;
+  return (
+    <Box
+      component="span"
+      data-testid={testId}
+      sx={(theme) => ({
+        display: "inline-flex",
+        alignItems: "stretch",
+        borderRadius: 99,
+        border: "1px solid",
+        borderColor: "divider",
+        overflow: "hidden",
+        fontFamily: monospaceOf(theme),
+        fontSize: "0.75rem",
+        fontWeight: 600,
+        whiteSpace: "nowrap",
+      })}
+    >
+      <Box component="span" sx={{ px: 0.875, py: 0.25, bgcolor: "action.selected", color: "text.primary" }}>
+        {registry}
+      </Box>
+      <Box component="span" sx={{ px: 0.875, py: 0.25, color: "text.secondary" }}>
+        v{version}
+      </Box>
+    </Box>
+  );
+};
+
 /** The card's frame: a hairline, lifted on hover and focus, its one link stretched over it. */
 const cardSx = (accent: number) => (theme: Theme) => ({
   position: "relative" as const,
@@ -168,15 +206,27 @@ const cardSx = (accent: number) => (theme: Theme) => ({
 
 const stretched = { "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "inherit" } } as const;
 
-/** **A product as a card**: its accent, name (the link to its page), version and tagline. */
+/** **A product as a card**: its accent, its tags and version, its name (the link to its page) and tagline. */
 export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product; headingLevel?: "h2" | "h3" | "h4" }) => {
   const { t } = useTranslation();
-  const version = versionOf(product.release);
+  const version = versionOf(product);
   return (
     <Box data-testid={`product-card-${product.id}`} sx={cardSx(product.accent)}>
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
         <Box aria-hidden sx={(theme) => ({ width: 10, height: 10, borderRadius: "3px", bgcolor: accentOf(theme, product.accent) })} />
-        {version !== undefined ? <Tag testId={`product-card-${product.id}-version`}>v{version}</Tag> : <Tag>{t(`products.families.${product.family}`)}</Tag>}
+        <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {product.tags.map((tag) => (
+            <Tag key={tag} testId={`product-card-${product.id}-tag-${tag}`}>
+              <En>{tag}</En>
+            </Tag>
+          ))}
+          {/* No version: its tags say what it is; with neither, its family's name. */}
+          {version !== undefined ? (
+            <VersionBadge product={product} testId={`product-card-${product.id}-version`} />
+          ) : (
+            product.tags.length === 0 && <Tag>{t(`products.families.${product.family}`)}</Tag>
+          )}
+        </Stack>
       </Stack>
       <Typography component={headingLevel} sx={(theme) => ({ fontFamily: monospaceOf(theme), fontWeight: 700, fontSize: "1.125rem", letterSpacing: "-0.02em" })}>
         <Link component={RouterLink} to={productPath(product)} color="inherit" underline="none" sx={{ ...stretched, "&:focus-visible": { outline: "none" } }}>
@@ -191,7 +241,7 @@ export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product
 };
 
 /** **A Lab project as a card**: marked Lab and its stage; no page, so no link of its own (a link out if it has one). */
-export const LabCard = ({ project, headingLevel = "h3" }: { project: LabProject; headingLevel?: "h2" | "h3" }) => {
+export const LabCard = ({ project, headingLevel = "h3" }: { project: LabProject; headingLevel?: "h2" | "h3" | "h4" }) => {
   const { t } = useTranslation();
   const link = project.links[0];
   return (
@@ -204,7 +254,8 @@ export const LabCard = ({ project, headingLevel = "h3" }: { project: LabProject;
         <En>{project.name}</En>
       </Typography>
       <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.6 }}>
-        <En>{project.tagline}</En> <En>{project.summary}</En>
+        {/* One English run: two would be reordered by a right-to-left paragraph under Hebrew. */}
+        <En>{`${project.tagline} ${project.summary}`}</En>
       </Typography>
       {link !== undefined && (
         <Link href={link.url} target="_blank" rel="noopener" underline="hover" variant="body2" sx={{ fontWeight: 600, mt: "auto" }}>

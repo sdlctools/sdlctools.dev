@@ -17,7 +17,8 @@ Each product is one file, `content/products/<id>.yaml`, the site's own words abo
 
 ```yaml
 name: cedit
-family: tools                 # platform | libraries | tools | skills, or lab for a Lab card (no page)
+family: python                # web | javascript | python | plugins | skills, or lab for a Lab card (no page)
+tags: [claude]                # optional: short marks on its card and page
 order: 1                      # its place in its family
 accent: 3                     # a theme series colour, 0–7
 tagline: One line.
@@ -26,19 +27,22 @@ why: [Paragraphs.]
 how:                          # the steps of "How it works"
   - { title: Snapshot, text: … }
 code: { language: bash, text: … }                       # optional
+install: ["pip install cedit[extra]"]                   # optional: in place of the release's install line
 sessions: [{ path: sessions/…/….jsonl, title: …, label: … }]   # optional: recorded runs to replay
 guide: guides/cedit                                     # optional: its guide on the Blog
 links: { site: https://…, docs: https://…, marketplace: https://…, repo: https://… }
-release: { pypi: cedit }      # or { plugins: jira-sdlc }, or { npm: ["@conversationjs/react", …] }
+release: { pypi: cedit, github: sdlctools/cedit }   # or { plugins: jira-sdlc }, or { npm: [...] }; github alone too
 ```
 
-A Lab card takes `name`, `family: lab`, `stage` (`proof-of-concept` or `private`), `order`, `accent`, `tagline`,
-`summary` and optional `links`. Unknown keys fail.
+A Lab card takes `name`, `family`, `stage` (`proof-of-concept`, `in-development` or `private`), `order`, `accent`,
+`tagline`, `summary` and optional `links`: with `family: lab` it is in the Lab's own section, with a product family in
+that family's (still marked Lab and its stage, and still no page). Unknown keys fail.
 
 **Released facts are read at build time.** `yarn sync` (before `dev` and `build`) reads each product's release from
 where it is released — the plugins' manifests in [sdlctools/plugins](https://github.com/sdlctools/plugins) at the tag
 in `products.config.json` (the public tarball; `MARKETPLACE_DIR=<checkout>` for a local one), npm's registry, PyPI's
-JSON API — through a cache in `.cache/`, and writes `src/generated/products.ts`. A source that can't be read fails the
+JSON API, and GitHub's API for a repository's latest release — through a cache in `.cache/`, and writes
+`src/generated/products.ts`. A source that can't be read fails the
 build, naming it. The tests run on fixtures (`scripts/products/fixtures/`, `yarn sync:fixtures`), never the network.
 
 ## Recorded sessions
