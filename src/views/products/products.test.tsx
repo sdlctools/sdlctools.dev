@@ -35,7 +35,7 @@ describe("the products page (/products)", () => {
     }
     expect(screen.getByTestId("products-family-platform")).toHaveTextContent("1 product");
     const skills = within(screen.getByTestId("products-family-skills"));
-    expect(skills.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/products/skills", "/products/marketplace", "/products/stack"]);
+    expect(skills.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/products/marketplace", "/products/stack"]);
     const lab = within(screen.getByTestId("products-lab"));
     expect(lab.getAllByRole("listitem")).toHaveLength(LAB.length);
   });

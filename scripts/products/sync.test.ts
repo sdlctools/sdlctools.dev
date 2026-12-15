@@ -535,7 +535,7 @@ describe("the whole sync", () => {
     expect(calls).toEqual([]);
     expect(result.out).toBe(join(root, "src/generated/products.fixtures.ts"));
     expect(result.written).toBe(true);
-    expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "conversationjs", "dream-cli", "jira-sdlc", "marketplace", "skills", "stack", "xstate-online-editor"]);
+    expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "conversationjs", "dream-cli", "jira-sdlc", "marketplace", "stack", "xstate-online-editor"]);
     expect(result.catalog.lab.map((project) => project.id)).toEqual(["sayit", "jira-sdlc-web"]);
     expect(result.warnings).toEqual([]);
     expect(readFileSync(result.out, "utf8")).toContain('"version": "0.9.4"');
