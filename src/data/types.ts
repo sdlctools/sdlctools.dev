@@ -3,7 +3,7 @@
   `src/generated/products.ts`, which `yarn sync` writes from the site's own
   words (`content/products/<id>.yaml`) and the released facts it reads at
   build time (the plugins repository at a pinned tag, npm's registry, PyPI's
-  JSON API). `scripts/products/sync.ts` builds it; `tsc` holds the generated
+  JSON API, GitHub's latest release of a repository). `scripts/products/sync.ts` builds it; `tsc` holds the generated
   module to it. Plain types only: the sync runs this file in Node.
 */
 
@@ -66,6 +66,24 @@ export type PypiRelease = {
 
 export type Release = PluginRelease | NpmRelease | PypiRelease;
 
+/**
+ * **A repository's latest GitHub release** (never a draft or a pre-release),
+ * beside a package's release or on its own: its tag, when, where, and the
+ * repository's license.
+ */
+export type GithubRelease = {
+  /** `owner/name`. */
+  repo: string;
+  tag: string;
+  /** The tag without its leading `v` (`v0.1.1` → `0.1.1`): the version it is shown with. */
+  version: string;
+  /** The day it was published, `YYYY-MM-DD`. */
+  published: string;
+  url: string;
+  /** The repository's license, its SPDX id. */
+  license?: string;
+};
+
 /** **A released product**: its page's words, its links out, and what its release says. */
 export type Product = {
   id: string;
@@ -85,7 +103,10 @@ export type Product = {
   /** The Blog article that is its guide, for a product with no docs of its own (`guides/dream-cli`). */
   guide?: string;
   links: ProductLink[];
+  /** Its package's release: the plugins at the pinned tag, npm or PyPI. */
   release?: Release;
+  /** Its repository's latest GitHub release, beside the package's or on its own. */
+  github?: GithubRelease;
 };
 
 /** How far a Lab project is: shown as a mark on its card. */

@@ -43,6 +43,7 @@ describe("the products page (/products)", () => {
     expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.1.0");
     expect(screen.getByTestId("product-card-conversationjs-version")).toHaveTextContent("v0.1.6");
     expect(screen.getByTestId("product-card-dream-cli-version")).toHaveTextContent("v0.1.0");
+    expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent("v0.1.1");
     expect(screen.queryByTestId("product-card-marketplace-version")).toBeNull();
   });
 
@@ -123,6 +124,12 @@ describe("a product's page (/products/:id)", () => {
     const release = within(screen.getByTestId("product-release"));
     expect(release.getByText("0.3.6")).toBeInTheDocument();
     expect(release.getByText(">=3.10")).toBeInTheDocument();
+    // Its GitHub release beside PyPI's: the tag and the day, no second version or license (PyPI gives them).
+    const github = within(screen.getByTestId("product-github-release"));
+    expect(github.getByRole("link", { name: "sdlctools/cedit v0.3.6" })).toHaveAttribute("href", "https://github.com/sdlctools/cedit/releases/tag/v0.3.6");
+    expect(github.getByText("2026-08-14")).toBeInTheDocument();
+    expect(github.queryByText("MIT")).toBeNull();
+    expect(github.queryByText("Version")).toBeNull();
     expect(screen.getByTestId("product-install")).toHaveTextContent("pipx install cedit");
     expect(within(screen.getByTestId("product-links-hero")).getAllByRole("link").map((link) => link.textContent)).toEqual(["Docs", "Repository", "PyPI"]);
     expect(screen.getByTestId("product-guide")).toHaveAttribute("href", "/blog/guides/cedit");
@@ -136,12 +143,20 @@ describe("a product's page (/products/:id)", () => {
     expect(screen.queryByTestId("product-version")).toBeNull();
   });
 
-  it("xstate-online-editor: a library with no release, nothing to install, its running editor and its repository", async () => {
+  it("xstate-online-editor: a library released only on GitHub, its version its latest release's, nothing to install", async () => {
     renderApp("/products/xstate-online-editor");
     await screen.findByTestId("product-xstate-online-editor");
     expect(screen.getByRole("heading", { level: 1, name: "xstate-online-editor" })).toBeInTheDocument();
     expect(productsByFamily().find((group) => group.family === "libraries")?.products.map((product) => product.id)).toContain("xstate-online-editor");
-    expect(screen.getByTestId("product-no-release")).toHaveTextContent("No versioned release");
+    expect(screen.getByTestId("product-version")).toHaveTextContent("v0.1.1");
+    expect(within(screen.getByTestId("product-tags")).getByText("Apache-2.0")).toBeInTheDocument();
+    expect(screen.getByTestId("product-release-section")).toHaveTextContent("As its latest GitHub release says");
+    const github = within(screen.getByTestId("product-github-release"));
+    expect(github.getByText("0.1.1")).toBeInTheDocument();
+    expect(github.getByRole("link", { name: "sdlctools/xstate-online-editor v0.1.1" })).toHaveAttribute("href", "https://github.com/sdlctools/xstate-online-editor/releases/tag/v0.1.1");
+    expect(github.getByText("2026-12-12").closest("time")).toHaveAttribute("datetime", "2026-12-12");
+    expect(github.getByText("Apache-2.0")).toBeInTheDocument();
+    expect(screen.queryByTestId("product-no-release")).toBeNull();
     expect(screen.queryByTestId("product-install")).toBeNull();
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
     expect(hrefs).toContain("https://sdlctools.github.io/xstate-online-editor/");

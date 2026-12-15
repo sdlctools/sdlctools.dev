@@ -171,7 +171,7 @@ const stretched = { "&::after": { content: '""', position: "absolute", inset: 0,
 /** **A product as a card**: its accent, name (the link to its page), version and tagline. */
 export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product; headingLevel?: "h2" | "h3" | "h4" }) => {
   const { t } = useTranslation();
-  const version = versionOf(product.release);
+  const version = versionOf(product);
   return (
     <Box data-testid={`product-card-${product.id}`} sx={cardSx(product.accent)}>
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>

@@ -6,9 +6,10 @@
     checked strictly (an unknown key, a missing one or a wrong type fails);
   - **the released facts**, read from where each product is released: the
     sdlctools/plugins repository at the tag `products.config.json` pins (its
-    public tarball, or a checkout at `MARKETPLACE_DIR`), npm's registry and
-    PyPI's JSON API. Cached in `.cache/` (the tarball for good — a tag doesn't
-    move —, a registry's answer for a day).
+    public tarball, or a checkout at `MARKETPLACE_DIR`), npm's registry,
+    PyPI's JSON API, and GitHub's API for a repository's latest release.
+    Cached in `.cache/` (the tarball for good — a tag doesn't move —, a
+    registry's or GitHub's answer for a day).
 
   Together they are written as one typed module the app imports
   (`src/generated/products.ts`, gitignored). Every problem is listed at once
@@ -32,6 +33,7 @@ import {
   PRODUCT_FAMILIES,
   type Catalog,
   type CodeSample,
+  type GithubRelease,
   type LabProject,
   type LabStage,
   type LinkKind,
@@ -102,21 +104,33 @@ export const httpGet: Http = async (url) => {
 
 export const npmUrl = (name: string): string => `https://registry.npmjs.org/${name}/latest`;
 export const pypiUrl = (name: string): string => `https://pypi.org/pypi/${name}/json`;
+/** GitHub's API, without a token (60 calls an hour; the cache asks once a day): a repository's latest release, and the repository. */
+export const githubReleaseUrl = (repo: string): string => `https://api.github.com/repos/${repo}/releases/latest`;
+export const githubRepoUrl = (repo: string): string => `https://api.github.com/repos/${repo}`;
 export const tarballUrl = (config: SyncConfig): string =>
   `https://codeload.github.com/${config.plugins.repo}/tar.gz/refs/tags/${config.plugins.ref}`;
 
 /**
  * **The fixtures' answers** — npm's and PyPI's from
  * `fixtures/npm/<name>.json` (`@scope/name` → `scope-name.json`) and
- * `fixtures/pypi/<name>.json`; anything else is a 404. What `--fixtures` and
- * the tests read instead of the network.
+ * `fixtures/pypi/<name>.json`, GitHub's from `fixtures/github/<owner>-<name>.release.json`
+ * (the latest release) and `….repo.json` (the repository); anything else is
+ * a 404. What `--fixtures` and the tests read instead of the network.
  */
 export const fixtureHttp =
   (dir: string): Http =>
   async (url) => {
     const npm = /^https:\/\/registry\.npmjs\.org\/(.+)\/latest$/.exec(url);
     const pypi = /^https:\/\/pypi\.org\/pypi\/([^/]+)\/json$/.exec(url);
-    const file = npm !== null ? join(dir, "npm", `${npm[1].replace(/^@/, "").replace("/", "-")}.json`) : pypi !== null ? join(dir, "pypi", `${pypi[1]}.json`) : undefined;
+    const github = /^https:\/\/api\.github\.com\/repos\/([\w.-]+)\/([\w.-]+)(\/releases\/latest)?$/.exec(url);
+    const file =
+      npm !== null
+        ? join(dir, "npm", `${npm[1].replace(/^@/, "").replace("/", "-")}.json`)
+        : pypi !== null
+          ? join(dir, "pypi", `${pypi[1]}.json`)
+          : github !== null
+            ? join(dir, "github", `${github[1]}-${github[2]}.${github[3] === undefined ? "repo" : "release"}.json`)
+            : undefined;
     if (file === undefined || !existsSync(file)) throw new SyncError([`${url}: HTTP 404`]);
     return new Uint8Array(readFileSync(file));
   };
@@ -379,12 +393,46 @@ export const readPypiRelease = async (name: string, get: (url: string) => Promis
   };
 };
 
+/* --- GitHub ------------------------------------------------------------------- */
+
+const GITHUB_REPO = /^[\w.-]+\/[\w.-]+$/;
+
+/**
+ * **A repository's latest GitHub release** (GitHub never answers a draft or a
+ * pre-release there), and the repository's license. A repository with no
+ * release is GitHub's 404, and fails like any fetch.
+ */
+export const readGithubRelease = async (repo: string, get: (url: string) => Promise<unknown>): Promise<GithubRelease> => {
+  const ask = async (url: string): Promise<unknown> => {
+    try {
+      return await get(url);
+    } catch (error) {
+      if (error instanceof SyncError) throw new SyncError(error.problems.map((problem) => `GitHub ${repo}: ${problem}`));
+      throw error;
+    }
+  };
+  const url = githubReleaseUrl(repo);
+  const release = await ask(url);
+  const tag = isObject(release) ? stringField(release, "tag_name") : undefined;
+  const page = isObject(release) ? stringField(release, "html_url") : undefined;
+  const published = isObject(release) ? stringField(release, "published_at") : undefined;
+  if (!isObject(release) || tag === undefined || page === undefined || !HTTPS.test(page) || published === undefined || !/^\d{4}-\d{2}-\d{2}T/.test(published)) {
+    throw new SyncError([`GitHub ${repo}: ${url} answered no "tag_name", "html_url" and "published_at"`]);
+  }
+  if (release.draft === true || release.prerelease === true) throw new SyncError([`GitHub ${repo}: ${url} answered a draft or a pre-release`]);
+  const repository = await ask(githubRepoUrl(repo));
+  // "NOASSERTION" is GitHub's "a license it can't name": none shown, as with no license.
+  const spdx = isObject(repository) && isObject(repository.license) ? stringField(repository.license, "spdx_id") : undefined;
+  const license = spdx !== undefined && spdx !== "" && spdx !== "NOASSERTION" ? spdx : undefined;
+  return { repo, tag, version: tag.replace(/^v(?=\d)/, ""), published: published.slice(0, 10), url: page, ...(license !== undefined && { license }) };
+};
+
 /* --- the site's words: content/products/<id>.yaml ------------------------------ */
 
-/** What a content file says of its release: one source, by name. */
+/** What a content file says of its package's release: one source, by name. */
 export type ReleaseRequest = { plugins: string } | { npm: string[] } | { pypi: string };
 
-type ProductWords = Omit<Product, "release"> & { releaseRequest?: ReleaseRequest };
+type ProductWords = Omit<Product, "release" | "github"> & { releaseRequest?: ReleaseRequest; githubRequest?: string };
 
 export type Content = { products: ProductWords[]; lab: LabProject[] };
 
@@ -496,30 +544,49 @@ const sessionsOf = (object: Json, shown: string, contentDir: string, problems: s
   });
 };
 
-const releaseOf = (object: Json, shown: string, problems: string[]): ReleaseRequest | undefined => {
+const PACKAGE_SOURCES = ["plugins", "npm", "pypi"];
+
+/**
+ * `release`: at most one package source — `{ plugins: <plugin> }`,
+ * `{ npm: [<package>, …] }` or `{ pypi: <package> }` — and/or
+ * `{ github: <owner/name> }`, its repository's latest release. Not `github`
+ * with `plugins`: a plugin's release is already the marketplace's tag.
+ */
+const releaseOf = (object: Json, shown: string, problems: string[]): { request?: ReleaseRequest; github?: string } => {
   const value = object.release;
-  if (value === undefined) return undefined;
+  if (value === undefined) return {};
   const keys = isObject(value) ? Object.keys(value) : [];
-  if (!isObject(value) || keys.length !== 1 || !["plugins", "npm", "pypi"].includes(keys[0])) {
-    problems.push(`${shown}: "release" must name one source: { plugins: <plugin> }, { npm: [<package>, …] } or { pypi: <package> }`);
-    return undefined;
+  const sources = keys.filter((key) => PACKAGE_SOURCES.includes(key));
+  if (!isObject(value) || keys.length === 0 || sources.length > 1 || keys.some((key) => key !== "github" && !PACKAGE_SOURCES.includes(key))) {
+    problems.push(`${shown}: "release" must name one package source, { plugins: <plugin> }, { npm: [<package>, …] } or { pypi: <package> }, and/or { github: <owner/name> }`);
+    return {};
   }
-  if (keys[0] === "plugins") {
+  let github: string | undefined;
+  if (value.github !== undefined) {
+    if (sources[0] === "plugins") problems.push(`${shown}: release.github can't go with release.plugins: a plugin's release is already the marketplace's tag`);
+    else if (typeof value.github !== "string" || !GITHUB_REPO.test(value.github)) problems.push(`${shown}: release.github must be a GitHub repository, owner/name`);
+    else github = value.github;
+  }
+  const withGithub = <T extends object>(result: T): T & { github?: string } => ({ ...result, ...(github !== undefined && { github }) });
+  if (sources[0] === "plugins") {
     if (typeof value.plugins !== "string" || !KEBAB.test(value.plugins)) problems.push(`${shown}: release.plugins must be a plugin's kebab-case name`);
-    return { plugins: String(value.plugins) };
+    return { request: { plugins: String(value.plugins) } };
   }
-  if (keys[0] === "npm") {
+  if (sources[0] === "npm") {
     if (!Array.isArray(value.npm) || value.npm.length === 0 || !value.npm.every((name) => typeof name === "string" && NPM_NAME.test(name))) {
       problems.push(`${shown}: release.npm must be a list of at least one npm package name`);
-      return undefined;
+      return withGithub({});
     }
-    return { npm: value.npm as string[] };
+    return withGithub({ request: { npm: value.npm as string[] } });
   }
-  if (typeof value.pypi !== "string" || !PYPI_NAME.test(value.pypi)) {
-    problems.push(`${shown}: release.pypi must be a PyPI package name`);
-    return undefined;
+  if (sources[0] === "pypi") {
+    if (typeof value.pypi !== "string" || !PYPI_NAME.test(value.pypi)) {
+      problems.push(`${shown}: release.pypi must be a PyPI package name`);
+      return withGithub({});
+    }
+    return withGithub({ request: { pypi: value.pypi } });
   }
-  return { pypi: value.pypi };
+  return withGithub({});
 };
 
 const byOrder = <T extends { order: number; name: string }>(a: T, b: T) => a.order - b.order || a.name.localeCompare(b.name);
@@ -580,7 +647,7 @@ export const readContent = (contentDir: string, articlesDir: string): Content =>
     }
     unknownKeys(data, RELEASED_KEYS, shown, problems);
     const code = codeOf(data, shown, problems);
-    const releaseRequest = releaseOf(data, shown, problems);
+    const { request: releaseRequest, github: githubRequest } = releaseOf(data, shown, problems);
     let guide: string | undefined;
     if (data.guide !== undefined) {
       if (typeof data.guide !== "string" || !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(data.guide)) problems.push(`${shown}: "guide" must be a Blog article's path (guides/<name>)`);
@@ -596,6 +663,7 @@ export const readContent = (contentDir: string, articlesDir: string): Content =>
       sessions: sessionsOf(data, shown, contentDir, problems),
       ...(guide !== undefined && { guide }),
       ...(releaseRequest !== undefined && { releaseRequest }),
+      ...(githubRequest !== undefined && { githubRequest }),
     });
   }
   if (problems.length > 0) throw new SyncError(problems);
@@ -610,7 +678,8 @@ const packageLinks = (release: Release | undefined): ProductLink[] =>
 
 /**
  * **The catalog**: each product's words with its release read from its
- * source. The plugins repository is read only when a product names it.
+ * source, and its repository's latest GitHub release when it names one. The
+ * plugins repository is read only when a product names it.
  */
 export const buildCatalog = async ({
   content,
@@ -627,7 +696,7 @@ export const buildCatalog = async ({
   const problems: string[] = [];
   let pluginsDir: Promise<string> | undefined;
   const products: Product[] = [];
-  for (const { releaseRequest, ...words } of content.products) {
+  for (const { releaseRequest, githubRequest, ...words } of content.products) {
     const where = `content/products/${words.id}.yaml`;
     let release: Release | undefined;
     try {
@@ -641,7 +710,19 @@ export const buildCatalog = async ({
       if (!(error instanceof SyncError)) throw error;
       problems.push(...error.problems.map((problem) => `${where}: ${problem}`));
     }
-    products.push({ ...words, links: [...words.links, ...packageLinks(release)].sort((a, b) => LINK_KINDS.indexOf(a.kind) - LINK_KINDS.indexOf(b.kind)), ...(release !== undefined && { release }) });
+    let github: GithubRelease | undefined;
+    try {
+      if (githubRequest !== undefined) github = await readGithubRelease(githubRequest, get);
+    } catch (error) {
+      if (!(error instanceof SyncError)) throw error;
+      problems.push(...error.problems.map((problem) => `${where}: ${problem}`));
+    }
+    products.push({
+      ...words,
+      links: [...words.links, ...packageLinks(release)].sort((a, b) => LINK_KINDS.indexOf(a.kind) - LINK_KINDS.indexOf(b.kind)),
+      ...(release !== undefined && { release }),
+      ...(github !== undefined && { github }),
+    });
   }
   if (problems.length > 0) throw new SyncError(problems);
   return { products, lab: content.lab };
@@ -705,7 +786,7 @@ export const syncProducts = async ({
     },
     getJson: (url) => getJson(url, { http: source, cacheDir: fixtures ? undefined : join(root, ".cache/registry"), refresh, now }),
   });
-  const from = fixtures ? "scripts/products/fixtures/" : `${config.plugins.repo}@${config.plugins.ref}, npm and PyPI`;
+  const from = fixtures ? "scripts/products/fixtures/" : `${config.plugins.repo}@${config.plugins.ref}, npm, PyPI and GitHub`;
   const moduleText = renderModule(catalog, from);
   const written = !existsSync(out) || readFileSync(out, "utf8") !== moduleText;
   if (written) {

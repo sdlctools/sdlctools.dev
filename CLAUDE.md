@@ -29,8 +29,8 @@ Dev only, by address: `/dev/design` (the gallery), `/dev/theme-editor`, and unde
 
 One content file per product, `content/products/<id>.yaml` (strict: unknown keys fail), plus **released facts read at
 build time**: `yarn sync` reads sdlctools/plugins at the tag in `products.config.json` (its public tarball, or
-`MARKETPLACE_DIR=<checkout>`), npm's registry and PyPI's JSON API, caches them in `.cache/` (gitignored), and writes
-`src/generated/products.ts` (gitignored). It runs before `dev` and `build`; a fetch that fails fails it, naming the URL.
+`MARKETPLACE_DIR=<checkout>`), npm's registry, PyPI's JSON API and GitHub's latest releases, caches them in
+`.cache/` (gitignored), and writes `src/generated/products.ts` (gitignored). It runs before `dev` and `build`; a fetch that fails fails it, naming the URL.
 **The tests never read the network**: every `pretest*` runs `yarn sync:fixtures` (the same content, the facts from
 `scripts/products/fixtures/`, into `products.fixtures.ts`, which Vitest uses in place of `products.ts`).
 `.claude/rules/products.md` is the whole story.
@@ -44,7 +44,7 @@ Yarn classic (1.22); never `npm install` here. Node 24 (the sync is TypeScript r
 
 ```bash
 yarn              # install
-yarn sync         # the released facts → src/generated/products.ts (--refresh: ask npm and PyPI again)
+yarn sync         # the released facts → src/generated/products.ts (--refresh: ask npm, PyPI and GitHub again)
 yarn dev          # http://localhost:5177 (strictPort: 5173, 5174 and 5176 are other apps')
 yarn mdx-editor   # the same, with the MDX editor on
 yarn test:run     # every test once (unit, ui, and scripts: the sync, in plain Node), on the fixtures

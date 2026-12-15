@@ -27,7 +27,9 @@ yarn sync (scripts/sync-products.ts → scripts/products/sync.ts), before yarn d
         │              .claude-plugin/marketplace.json, the plugin's plugin.json, its skills/*/SKILL.md frontmatter
         │    npm     → registry.npmjs.org/<name>/latest, per package
         │    pypi    → pypi.org/pypi/<name>/json
-        │  a registry's answer cached in .cache/registry/ for a day (`yarn sync --refresh` asks again)
+        │    github  → api.github.com/repos/<owner>/<name>/releases/latest, and …/repos/<owner>/<name> (its
+        │              license); no token (60 calls an hour, the cache asks once a day)
+        │  a registry's or GitHub's answer cached in .cache/registry/ for a day (`yarn sync --refresh` asks again)
         ▼
 src/generated/products.ts           CATALOG: Catalog (src/data/types.ts), gitignored, written only when it changed
         │
@@ -38,10 +40,11 @@ src/data/products.ts                PRODUCTS (by family, then order), LAB, produ
   could not confirm. Every problem of every file is listed at once (`SyncError`).
 - **The tests never read the network.** `yarn sync:fixtures` (run by every `pretest*`) reads the same content with
   the released facts from `scripts/products/fixtures/` (a trimmed copy of sdlctools/plugins v0.10.0's manifests and
-  skills' frontmatter, npm's and PyPI's answers) into `src/generated/products.fixtures.ts`; under Vitest,
-  `vite.config.ts` resolves `generated/products` to it. So the tests' versions are the fixtures' (jira-sdlc 0.9.4,
-  stack 0.1.0, @conversationjs/* 0.1.6, dream-cli 0.1.0, cedit 0.3.6) and don't move when a package is released.
-  Refresh a fixture by hand when its shape changes, not to chase a version.
+  skills' frontmatter; npm's, PyPI's and GitHub's answers, GitHub's as `github/<owner>-<name>.release.json` and
+  `.repo.json`) into `src/generated/products.fixtures.ts`; under Vitest, `vite.config.ts` resolves
+  `generated/products` to it. So the tests' versions are the fixtures' (jira-sdlc 0.9.4, stack 0.1.0,
+  @conversationjs/* 0.1.6, dream-cli 0.1.0, cedit 0.3.6, xstate-online-editor v0.1.1 on GitHub) and don't move when a
+  package is released. Refresh a fixture by hand when its shape changes, not to chase a version.
 - `scripts/products/sync.test.ts` (the `scripts` test group, plain Node) covers each source, the cache, and every
   failure, from fixtures and scratch folders.
 
@@ -62,7 +65,7 @@ The file's name is the product's id and address (`/products/<id>`), kebab-case. 
 | `sessions` | optional | — | `{ path, title, label }` each: a log under `content/sessions/`, the terminal's title, the tab's label |
 | `guide` | optional | — | A Blog article's path (`guides/<name>`), for a product with no docs of its own; must exist |
 | `links` | optional | optional | `site`, `docs`, `marketplace`, `repo`: https URLs. The package page (`npm`, `pypi`) comes from the release |
-| `release` | optional | — | One source: `{ plugins: <plugin> }`, `{ npm: [<package>, …] }` (the first is the one to install) or `{ pypi: <package> }` |
+| `release` | optional | — | At most one package source: `{ plugins: <plugin> }`, `{ npm: [<package>, …] }` (the first is the one to install) or `{ pypi: <package> }`; and/or `github: <owner/name>`, its repository's latest GitHub release (not with `plugins`: a plugin's release is already the marketplace's tag) |
 | `stage` | — | required | `proof-of-concept` or `private` |
 
 The words are **English data**: shown as written, marked `lang="en"` under Hebrew (`En`, `views/site/parts.tsx`).
@@ -71,6 +74,9 @@ Never invent a figure, a customer or a quote: every claim comes from the product
 **A new product**: its file, its sessions (if any) copied into `content/sessions/` *masked and reviewed*
 (`docs/sessions-review.md`), its guide (if any) in `src/views/blog/articles/guides/`. If its release is on npm or
 PyPI, add the registry's answer to `scripts/products/fixtures/` (the tests read only fixtures), then `yarn sync`.
+**Every product whose repository makes GitHub releases names it** (`release.github`), with its two answers in
+`fixtures/github/` (`gh api repos/<owner>/<name>/releases/latest` and `gh api repos/<owner>/<name>`, trimmed to the
+fields the sync reads).
 The page, the card, the footer's link and the static page follow from the data.
 
 ## 3. What a product shows (`views/products/ProductMain.tsx`)
@@ -81,7 +87,10 @@ their own), what it is and why, how it works, its code, then **Release and links
 marketplace's `/plugin marketplace add` and `/plugin install <plugin>@<marketplace>`; npm: `npm install <first>`;
 PyPI: `pipx install <name>`), the release's facts (a plugin's `plugin.json` version — shown as written: v0.10.0's
 manifests still say 0.9.4 for jira-sdlc —, the tag, the license, its skills; npm's packages; PyPI's version and
-Python), and the links (and the guide). A product with no release says so.
+Python), its latest GitHub release (`GithubReleaseFacts`, `views/products/ReleaseFacts.tsx`: the repository and tag
+linked to the release's page, the day it was published; its version and license too when no package gives them), and
+the links (and the guide). The version on its card and in its hero is its package's, else its GitHub release's tag
+without the `v` (`versionOf`); its license likewise (`licenseOf`). A product with neither release says so.
 
 The home page's hero replays `HERO_SESSION` (`src/data/sessions.ts`): jira-sdlc's assigner planning CVJ-106. It is hidden for now (`SHOW_HERO_SESSION` in `HomeMain.tsx`).
 

@@ -1,5 +1,5 @@
 # The site's words about xstate-online-editor, from its README. It is never published to a registry (its package is
-# private), so it has no release: the page links to the running editor and the repository.
+# private): its version is its repository's latest GitHub release (yarn sync).
 name: xstate-online-editor
 family: libraries
 order: 3
@@ -40,3 +40,5 @@ code:
 links:
   site: https://sdlctools.github.io/xstate-online-editor/
   repo: https://github.com/sdlctools/xstate-online-editor
+release:
+  github: sdlctools/xstate-online-editor

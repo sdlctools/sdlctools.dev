@@ -1,5 +1,5 @@
-# The site's words about cedit; its version is read from PyPI (yarn sync). Its own docs are linked, and a short
-# guide is a Blog article.
+# The site's words about cedit; its version is read from PyPI, its latest release from GitHub (yarn sync). Its own
+# docs are linked, and a short guide is a Blog article.
 name: cedit
 family: tools
 order: 1
@@ -43,3 +43,4 @@ links:
   repo: https://github.com/sdlctools/cedit
 release:
   pypi: cedit
+  github: sdlctools/cedit

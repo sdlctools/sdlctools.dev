@@ -1,4 +1,4 @@
-# The site's words about conversationjs; its packages' versions are read from npm (yarn sync).
+# The site's words about conversationjs; its packages' versions are read from npm, its latest release from GitHub (yarn sync).
 name: conversationjs
 family: libraries
 order: 1
@@ -52,3 +52,4 @@ release:
     - "@conversationjs/server"
     - "@conversationjs/redact"
     - "@conversationjs/export"
+  github: sdlctools/conversationjs

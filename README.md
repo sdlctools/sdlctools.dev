@@ -29,7 +29,7 @@ code: { language: bash, text: … }                       # optional
 sessions: [{ path: sessions/…/….jsonl, title: …, label: … }]   # optional: recorded runs to replay
 guide: guides/cedit                                     # optional: its guide on the Blog
 links: { site: https://…, docs: https://…, marketplace: https://…, repo: https://… }
-release: { pypi: cedit }      # or { plugins: jira-sdlc }, or { npm: ["@conversationjs/react", …] }
+release: { pypi: cedit, github: sdlctools/cedit }   # or { plugins: jira-sdlc }, or { npm: [...] }; github alone too
 ```
 
 A Lab card takes `name`, `family: lab`, `stage` (`proof-of-concept` or `private`), `order`, `accent`, `tagline`,
@@ -38,7 +38,8 @@ A Lab card takes `name`, `family: lab`, `stage` (`proof-of-concept` or `private`
 **Released facts are read at build time.** `yarn sync` (before `dev` and `build`) reads each product's release from
 where it is released — the plugins' manifests in [sdlctools/plugins](https://github.com/sdlctools/plugins) at the tag
 in `products.config.json` (the public tarball; `MARKETPLACE_DIR=<checkout>` for a local one), npm's registry, PyPI's
-JSON API — through a cache in `.cache/`, and writes `src/generated/products.ts`. A source that can't be read fails the
+JSON API, and GitHub's API for a repository's latest release — through a cache in `.cache/`, and writes
+`src/generated/products.ts`. A source that can't be read fails the
 build, naming it. The tests run on fixtures (`scripts/products/fixtures/`, `yarn sync:fixtures`), never the network.
 
 ## Recorded sessions

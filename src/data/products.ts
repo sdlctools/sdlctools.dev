@@ -1,7 +1,7 @@
 import { CATALOG } from "../generated/products";
 import { PRODUCT_FAMILIES, type LabProject, type Product, type ProductFamily, type Release } from "./types";
 
-export type { Catalog, LabProject, LabStage, LinkKind, Product, ProductFamily, ProductLink, Release, SessionRef } from "./types";
+export type { Catalog, GithubRelease, LabProject, LabStage, LinkKind, Product, ProductFamily, ProductLink, Release, SessionRef } from "./types";
 export { LAB_STAGES, LINK_KINDS, PRODUCT_FAMILIES } from "./types";
 
 /*
@@ -26,10 +26,16 @@ export const productsByFamily = (): { family: ProductFamily; products: Product[]
     (group) => group.products.length > 0,
   );
 
-/** The version a product is shown with: its plugin.json's, its first npm package's, its PyPI release's; none without a release. */
-export const versionOf = (release: Release | undefined): string | undefined =>
+/** The version its package's release gives: its plugin.json's, its first npm package's, its PyPI release's. */
+export const packageVersionOf = (release: Release | undefined): string | undefined =>
   release === undefined ? undefined : release.source === "npm" ? release.packages[0]?.version : release.version;
 
-/** Its license, as its release says. */
-export const licenseOf = (release: Release | undefined): string | undefined =>
+/** The license its package's release gives. */
+export const packageLicenseOf = (release: Release | undefined): string | undefined =>
   release === undefined ? undefined : release.source === "npm" ? release.packages[0]?.license : release.license;
+
+/** The version a product is shown with: its package's, else its latest GitHub release's; none without either. */
+export const versionOf = (product: Pick<Product, "release" | "github">): string | undefined => packageVersionOf(product.release) ?? product.github?.version;
+
+/** Its license: its package's, else its repository's. */
+export const licenseOf = (product: Pick<Product, "release" | "github">): string | undefined => packageLicenseOf(product.release) ?? product.github?.license;

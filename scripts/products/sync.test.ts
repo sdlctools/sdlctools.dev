@@ -2,7 +2,7 @@
   The products sync (`scripts/products/sync.ts`), in plain Node: every
   source from the fixtures (`scripts/products/fixtures/`) or a scratch folder,
   never the network — the plugins repository as a folder and as a tarball, npm,
-  PyPI, the cache — and every way each one fails; the content files' checks;
+  PyPI, GitHub's latest release, the cache — and every way each one fails; the content files' checks;
   the whole sync into a scratch root.
 */
 import { execFileSync } from "node:child_process";
@@ -16,10 +16,13 @@ import {
   buildCatalog,
   fixtureHttp,
   getJson,
+  githubReleaseUrl,
+  githubRepoUrl,
   npmUrl,
   pypiUrl,
   readConfig,
   readContent,
+  readGithubRelease,
   readNpmRelease,
   readPluginRelease,
   readPypiRelease,
@@ -175,7 +178,11 @@ release: { pypi: thing }`),
     ["a missing session log", released("sessions: [{ path: sessions/none.jsonl, title: t, label: l }]"), /content\/sessions\/none\.jsonl is missing/],
     ["a session outside content/sessions", released("sessions: [{ path: ../x.jsonl, title: t, label: l }]"), /must be a \.jsonl file under content\/sessions/],
     ["a missing guide", released("guide: guides/none"), /its guide src\/views\/blog\/articles\/guides\/none\.mdx is missing/],
-    ["two release sources", released("release: { npm: [a], pypi: b }"), /"release" must name one source/],
+    ["two release sources", released("release: { npm: [a], pypi: b }"), /"release" must name one package source/],
+    ["an unknown release source", released("release: { cargo: thing }"), /"release" must name one package source/],
+    ["an empty release", released("release: {}"), /"release" must name one package source/],
+    ["a GitHub release that isn't owner/name", released("release: { github: thing }"), /release\.github must be a GitHub repository, owner\/name/],
+    ["a GitHub release beside a plugin's", released("release: { plugins: stack, github: sdlctools/plugins }", "platform"), /release\.github can't go with release\.plugins/],
     ["a bad npm name", released("release: { npm: [Not A Name] }"), /release\.npm must be a list of at least one npm package name/],
     ["code without a text", released("code: { language: bash }"), /code\.text must be a non-empty string/],
     ["not YAML", "name: [", /thing\.yaml: not valid YAML/],
@@ -183,6 +190,17 @@ release: { pypi: thing }`),
   ])("refuses %s", async (_case, text, problem) => {
     const root = siteRoot({ "content/products/thing.yaml": text });
     expect((await problemsOf(() => contentOf(root))).join("\n")).toMatch(problem);
+  });
+
+  it("reads a GitHub release beside a package's, or on its own", () => {
+    const root = siteRoot({
+      "content/products/both.yaml": released("release: { pypi: thing, github: x/thing }"),
+      "content/products/only.yaml": released("release: { github: x/only }"),
+    });
+    const [both, only] = contentOf(root).products.sort((a, b) => a.id.localeCompare(b.id));
+    expect(both).toMatchObject({ releaseRequest: { pypi: "thing" }, githubRequest: "x/thing" });
+    expect(only).toMatchObject({ githubRequest: "x/only" });
+    expect(only).not.toHaveProperty("releaseRequest");
   });
 
   it("refuses a Lab card with a released product's keys or no stage", async () => {
@@ -354,6 +372,46 @@ describe("PyPI", () => {
   });
 });
 
+describe("GitHub", () => {
+  const get = (url: string) => getJson(url, { http: fixtureHttp(FIXTURES) });
+
+  it("reads a repository's latest release, its version the tag without its v, and the repository's license", async () => {
+    expect(await readGithubRelease("sdlctools/xstate-online-editor", get)).toEqual({
+      repo: "sdlctools/xstate-online-editor",
+      tag: "v0.1.1",
+      version: "0.1.1",
+      published: "2026-12-12",
+      url: "https://github.com/sdlctools/xstate-online-editor/releases/tag/v0.1.1",
+      license: "Apache-2.0",
+    });
+    expect(await readGithubRelease("sdlctools/cedit", get)).toMatchObject({ tag: "v0.3.6", version: "0.3.6", license: "MIT" });
+  });
+
+  it("keeps a tag with no v as it is, and leaves out a license GitHub can't name", async () => {
+    const http = mapHttp({
+      [githubReleaseUrl("x/y")]: JSON.stringify({ tag_name: "2026.1", html_url: "https://github.com/x/y/releases/tag/2026.1", published_at: "2026-01-02T03:04:05Z", draft: false, prerelease: false }),
+      [githubRepoUrl("x/y")]: JSON.stringify({ full_name: "x/y", license: { spdx_id: "NOASSERTION" } }),
+    }).http;
+    const release = await readGithubRelease("x/y", (url) => getJson(url, { http }));
+    expect(release).toMatchObject({ tag: "2026.1", version: "2026.1", published: "2026-01-02" });
+    expect(release).not.toHaveProperty("license");
+  });
+
+  it("fails on a repository with no release, on an answer without its tag, and on a pre-release", async () => {
+    expect(await problemsOf(() => readGithubRelease("x/none", get))).toEqual(["GitHub x/none: https://api.github.com/repos/x/none/releases/latest: HTTP 404"]);
+    const odd = mapHttp({ [githubReleaseUrl("x/odd")]: JSON.stringify({ name: "odd" }) }).http;
+    expect(await problemsOf(() => readGithubRelease("x/odd", (url) => getJson(url, { http: odd })))).toEqual([
+      'GitHub x/odd: https://api.github.com/repos/x/odd/releases/latest answered no "tag_name", "html_url" and "published_at"',
+    ]);
+    const pre = mapHttp({
+      [githubReleaseUrl("x/pre")]: JSON.stringify({ tag_name: "v1.0.0-rc.1", html_url: "https://github.com/x/pre/releases/tag/v1.0.0-rc.1", published_at: "2026-01-02T03:04:05Z", prerelease: true }),
+    }).http;
+    expect(await problemsOf(() => readGithubRelease("x/pre", (url) => getJson(url, { http: pre })))).toEqual([
+      "GitHub x/pre: https://api.github.com/repos/x/pre/releases/latest answered a draft or a pre-release",
+    ]);
+  });
+});
+
 describe("a registry's answer, through the cache", () => {
   const URL_ = "https://registry.npmjs.org/pkg/latest";
 
@@ -412,10 +470,26 @@ describe("the catalog", () => {
     expect(catalog.products.find((product) => product.id === "tool")?.links).toEqual([{ kind: "pypi", url: "https://pypi.org/project/cedit/" }]);
   });
 
+  it("adds a GitHub release beside a package's release, or on its own", async () => {
+    const root = siteRoot({
+      "content/products/tool.yaml": released("release: { pypi: cedit, github: sdlctools/cedit }"),
+      "content/products/editor.yaml": released("release: { github: sdlctools/xstate-online-editor }", "libraries"),
+    });
+    const catalog = await buildCatalog({ content: contentOf(root), config: CONFIG, plugins: async () => PLUGINS_DIR, getJson: (url) => getJson(url, { http: fixtureHttp(FIXTURES) }) });
+    const tool = catalog.products.find((product) => product.id === "tool");
+    expect(tool?.release).toMatchObject({ source: "pypi", version: "0.3.6" });
+    expect(tool?.github).toMatchObject({ repo: "sdlctools/cedit", tag: "v0.3.6" });
+    const editor = catalog.products.find((product) => product.id === "editor");
+    expect(editor).not.toHaveProperty("release");
+    expect(editor?.github).toMatchObject({ version: "0.1.1", published: "2026-12-12", license: "Apache-2.0" });
+    expect(editor?.links).toEqual([]);
+  });
+
   it("fails with every source's problem, each under its content file", async () => {
     const root = siteRoot({
       "content/products/a.yaml": released("release: { pypi: missing }"),
       "content/products/b.yaml": released("release: { plugins: devkit }", "skills"),
+      "content/products/c.yaml": released("release: { github: x/none }"),
     });
     const problems = await problemsOf(() =>
       buildCatalog({ content: contentOf(root), config: CONFIG, plugins: async () => PLUGINS_DIR, getJson: (url) => getJson(url, { http: fixtureHttp(FIXTURES) }) }),
@@ -423,6 +497,7 @@ describe("the catalog", () => {
     expect(problems).toEqual([
       "content/products/a.yaml: PyPI missing: https://pypi.org/pypi/missing/json: HTTP 404",
       'content/products/b.yaml: release.plugins "devkit": sdlctools/plugins@v0.10.0 lists no such plugin (it has jira-sdlc, stack)',
+      "content/products/c.yaml: GitHub x/none: https://api.github.com/repos/x/none/releases/latest: HTTP 404",
     ]);
   });
 
@@ -468,20 +543,24 @@ describe("the whole sync", () => {
     expect((await syncProducts({ root, fixtures: true })).written).toBe(false);
   });
 
-  it("the network through the cache: the tarball once, each registry answer once a day", async () => {
+  it("the network through the cache: the tarball once, each registry's and GitHub's answer once a day", async () => {
     const root = realRoot();
     const answers: Record<string, Uint8Array> = { [tarballUrl(CONFIG)]: fixturesTarball() };
     for (const name of ["react", "core", "element", "server", "redact", "export"])
       answers[npmUrl(`@conversationjs/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `npm/conversationjs-${name}.json`)));
     for (const name of ["dream-cli", "cedit"]) answers[pypiUrl(name)] = new Uint8Array(readFileSync(join(FIXTURES, `pypi/${name}.json`)));
+    for (const name of ["cedit", "conversationjs", "xstate-online-editor"]) {
+      answers[githubReleaseUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.release.json`)));
+      answers[githubRepoUrl(`sdlctools/${name}`)] = new Uint8Array(readFileSync(join(FIXTURES, `github/sdlctools-${name}.repo.json`)));
+    }
     const { http, calls } = mapHttp(answers);
     const result = await syncProducts({ root, http, now: 0 });
     expect(result.out).toBe(join(root, "src/generated/products.ts"));
     expect(result.plugins?.from).toBe("download");
-    expect(calls).toHaveLength(9);
+    expect(calls).toHaveLength(15);
     await syncProducts({ root, http, now: 1000 });
-    expect(calls).toHaveLength(9);
-    expect(readFileSync(result.out, "utf8").split("\n")[0]).toContain("sdlctools/plugins@v0.10.0, npm and PyPI");
+    expect(calls).toHaveLength(15);
+    expect(readFileSync(result.out, "utf8").split("\n")[0]).toContain("sdlctools/plugins@v0.10.0, npm, PyPI and GitHub");
   });
 
   it("fails, naming the URL, when a source can't be reached", async () => {
@@ -492,6 +571,7 @@ describe("the whole sync", () => {
         `content/products/jira-sdlc.yaml: ${tarballUrl(CONFIG)}: HTTP 404`,
         "content/products/cedit.yaml: PyPI cedit: https://pypi.org/pypi/cedit/json: HTTP 404",
         "content/products/conversationjs.yaml: npm @conversationjs/react: https://registry.npmjs.org/@conversationjs/react/latest: HTTP 404",
+        "content/products/xstate-online-editor.yaml: GitHub sdlctools/xstate-online-editor: https://api.github.com/repos/sdlctools/xstate-online-editor/releases/latest: HTTP 404",
       ]),
     );
     expect(existsSync(join(root, "src/generated/products.ts"))).toBe(false);
