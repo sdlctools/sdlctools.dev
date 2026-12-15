@@ -33,8 +33,9 @@ describe("the products page (/products)", () => {
       expect(section.getAllByRole("listitem")).toHaveLength(products.length);
       for (const product of products) expect(section.getByRole("link", { name: product.name })).toHaveAttribute("href", `/products/${product.id}`);
     }
-    expect(screen.getByTestId("products-family-platform")).toHaveTextContent("2 products");
-    expect(within(screen.getByTestId("products-family-skills")).getByRole("link", { name: "sdlctools marketplace" })).toHaveAttribute("href", "/products/marketplace");
+    expect(screen.getByTestId("products-family-platform")).toHaveTextContent("1 product");
+    const skills = within(screen.getByTestId("products-family-skills"));
+    expect(skills.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/products/skills", "/products/marketplace", "/products/stack"]);
     const lab = within(screen.getByTestId("products-lab"));
     expect(lab.getAllByRole("listitem")).toHaveLength(LAB.length);
   });
