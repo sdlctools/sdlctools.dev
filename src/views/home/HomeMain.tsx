@@ -7,7 +7,7 @@ import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import { monospaceOf, paletteVar } from "../../design-system/theme";
-import { LAB, productsByFamily } from "../../data/products";
+import { LAB, SHOW_LAB, productsByFamily } from "../../data/products";
 import { HERO_SESSION } from "../../data/sessions";
 import { asAppLanguage } from "../../i18n";
 import { localizedTextOf } from "../../lib/localizedText";
@@ -136,7 +136,7 @@ export default function HomeMain() {
         </Stack>
       </Section>
 
-      {LAB.length > 0 && (
+      {SHOW_LAB && LAB.length > 0 && (
         <Section id="home-lab" eyebrow={t("lab.eyebrow")} title={t("lab.title")} intro={t("lab.intro")} testId="home-lab">
           <CardGrid label={t("lab.title")} testId="home-lab-cards" columns={2}>
             {LAB.map((project) => (

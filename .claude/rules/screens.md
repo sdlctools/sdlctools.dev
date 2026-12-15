@@ -52,8 +52,8 @@ before remounting the screen. Pass `false` as soon as the work is saved.
 
 | Page | Route | Shows |
 | --- | --- | --- |
-| `home/HomeMain.tsx` | `/` | The claim (its own `h1`) and the maker in a sentence, the two calls; a real session replayed wide on the brand's glow (`HERO_SESSION`, `views/site/Sessions.tsx`), hidden for now (`SHOW_HERO_SESSION`); the products family by family (`ProductCard`, `h4` under a family's `h3`); the Lab (`LabCard`); the maker in a line; the latest articles (`latestArticles`, never a draft) |
-| `products/ProductsMain.tsx` | `/products` | Its own `h1`; a `Section` per family, its cards; the Lab |
+| `home/HomeMain.tsx` | `/` | The claim (its own `h1`) and the maker in a sentence, the two calls; a real session replayed wide on the brand's glow (`HERO_SESSION`, `views/site/Sessions.tsx`), hidden for now (`SHOW_HERO_SESSION`); the products family by family (`ProductCard`, `h4` under a family's `h3`); the Lab (`LabCard`), hidden for now (`SHOW_LAB`); the maker in a line; the latest articles (`latestArticles`, never a draft) |
+| `products/ProductsMain.tsx` | `/products` | Its own `h1`; a `Section` per family, its cards; the Lab, hidden for now (`SHOW_LAB`) |
 | `products/ProductMain.tsx` | `/products/:productId` | A released product's showcase (`products.md` §3); a Lab id or an unknown one is `NotFoundMain` with its message, `noindex` (`productRouteMeta`) |
 | `about/AboutMain.tsx` | `/about` | The story in the first person (catalog paragraphs `about.story.p1…`), how the products are made, one issue's three sessions as tabs, where else to look (and the legal pages when on) |
 | `blog/` | `/blog/*` | The Blog (`blog.md`) |

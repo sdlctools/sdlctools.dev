@@ -22,7 +22,7 @@ const skips = () => {
 };
 
 describe("the products page (/products)", () => {
-  it("is every released product as a card, by family, then the Lab", async () => {
+  it("is every released product as a card, by family (the Lab's own section hidden for now)", async () => {
     renderApp("/products");
     expect(screen.getByRole("heading", { level: 1, name: "Everything sdlctools makes" })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Products — sdlctools"));
@@ -48,8 +48,9 @@ describe("the products page (/products)", () => {
     expect(linksOf("skills")).toEqual(["/products/marketplace"]);
     expect(screen.getByRole("heading", { level: 2, name: "Coding assistants skills" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Claude Code plugins" })).toBeInTheDocument();
-    const lab = within(screen.getByTestId("products-lab"));
-    expect(lab.getAllByRole("listitem")).toHaveLength(LAB.length);
+    // The Lab's own section is hidden for now (SHOW_LAB); its cards stay in the data.
+    expect(LAB.length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("products-lab")).toBeNull();
   });
 
   it("shows each card's version as its release says, none for a product with no release", () => {

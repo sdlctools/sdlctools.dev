@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 
 import i18n from "../../i18n";
-import { LAB, productsByFamily } from "../../data/products";
+import { LAB, SHOW_LAB, productsByFamily } from "../../data/products";
 import { expectNoAxeViolations, PAGE_STRUCTURE_RULES } from "../../test/axe";
 import { renderApp } from "../../test/renderApp";
 
-/* The home page (`/`): the claim (its replayed session hidden for now), the products by family, the Lab, the maker, the latest articles. */
+/* The home page (`/`): the claim (its replayed session hidden for now), the products by family (the Lab's own section hidden for now), the maker, the latest articles. */
 
 describe("the home page", () => {
 
@@ -40,16 +40,13 @@ describe("the home page", () => {
     expect(section.getByRole("link", { name: "All products" })).toHaveAttribute("href", "/products");
   });
 
-  it("shows the Lab: each project marked Lab with its stage, and no page of its own", () => {
+  it("hides the Lab's own section for now, its cards kept in the data", () => {
     renderApp("/");
-    const lab = within(screen.getByTestId("home-lab"));
-    for (const project of LAB) {
-      const card = within(lab.getByTestId(`lab-card-${project.id}`));
-      expect(card.getByText("Lab")).toBeInTheDocument();
-      expect(card.queryByRole("link", { name: project.name })).toBeNull();
-    }
-    expect(within(lab.getByTestId("lab-card-sayit")).getByTestId("lab-card-sayit-stage")).toHaveTextContent("Proof of concept");
-    expect(lab.queryByTestId("lab-card-jira-sdlc-web")).toBeNull();
+    expect(SHOW_LAB).toBe(false);
+    expect(screen.queryByTestId("home-lab")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "In the Lab" })).toBeNull();
+    expect(screen.queryByTestId("lab-card-sayit")).toBeNull();
+    expect(LAB.map((project) => [project.id, project.stage])).toEqual([["sayit", "proof-of-concept"]]);
   });
 
   it("shows a Lab project a family names in that family, still marked Lab with its stage", () => {

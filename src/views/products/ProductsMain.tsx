@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 
-import { LAB, productsByFamily } from "../../data/products";
+import { LAB, SHOW_LAB, productsByFamily } from "../../data/products";
 import { useOwnPageHeading } from "../main/pageTitle";
 import { paletteVar } from "../../design-system/theme";
 import { CardGrid, Eyebrow, LabCard, ProductCard, Section, Wrap } from "../site/parts";
@@ -37,7 +37,7 @@ export default function ProductsMain() {
           </CardGrid>
         </Section>
       ))}
-      {LAB.length > 0 && (
+      {SHOW_LAB && LAB.length > 0 && (
         <Section id="lab" eyebrow={t("lab.eyebrow")} title={t("lab.title")} intro={t("lab.intro")} testId="products-lab">
           <CardGrid label={t("lab.title")} testId="lab-cards">
             {LAB.map((project) => (

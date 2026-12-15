@@ -33,7 +33,7 @@ yarn sync (scripts/sync-products.ts → scripts/products/sync.ts), before yarn d
         ▼
 src/generated/products.ts           CATALOG: Catalog (src/data/types.ts), gitignored, written only when it changed
         │
-src/data/products.ts                PRODUCTS (by family, then order), LAB (the Lab section's), productById, productsByFamily
+src/data/products.ts                PRODUCTS (by family, then order), LAB (the Lab section's; the section hidden for now, `SHOW_LAB`), productById, productsByFamily
                                     (each family's products, then its Lab cards), versionOf…
 ```
 

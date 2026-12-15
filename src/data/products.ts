@@ -17,6 +17,13 @@ export const PRODUCTS: readonly Product[] = PRODUCT_FAMILIES.flatMap((family) =>
 /** The Lab's own section: the Lab projects no family's section shows. */
 export const LAB: readonly LabProject[] = CATALOG.lab.filter((project) => project.family === undefined);
 
+/**
+ * The Lab's own section, hidden for now on the home and products pages (its one project, sayit, is private):
+ * `true` brings it back. Its cards stay in the data (`LAB`, `content/products/`); a Lab card placed in a family's
+ * section (the jira-sdlc web app) is shown there either way.
+ */
+export const SHOW_LAB: boolean = false;
+
 export const productById = (id: string | undefined): Product | undefined => PRODUCTS.find((product) => product.id === id);
 
 export const productPath = (product: Pick<Product, "id">): string => `/products/${product.id}`;
