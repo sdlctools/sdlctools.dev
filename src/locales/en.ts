@@ -107,15 +107,17 @@ const en = {
     familyEyebrow_other: "{{count}} products",
     families: {
       platform: "Platform",
+      plugins: "Plugins",
       libraries: "Libraries",
       tools: "Tools",
       skills: "Skills",
     },
     familyText: {
-      platform: "Claude Code plugins that run the work.",
+      platform: "The control plane for every project the plugins run.",
+      plugins: "Claude Code plugins that run the work.",
       libraries: "Packages to build on, and what they make of an agent's sessions.",
       tools: "Command-line tools for the files agents read.",
-      skills: "Claude Code skills that set up the work, and the plugins' catalogue.",
+      skills: "The plugins' catalogue, each skill with its recorded session.",
     },
   },
   /** The Lab: early or unreleased work, a card each, no page. */

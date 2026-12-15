@@ -14,17 +14,20 @@ export { LAB_STAGES, LINK_KINDS, PRODUCT_FAMILIES } from "./types";
 
 /** Every released product, family by family (`PRODUCT_FAMILIES`), each family in its own order: the footer's and the static build's order. */
 export const PRODUCTS: readonly Product[] = PRODUCT_FAMILIES.flatMap((family) => CATALOG.products.filter((product) => product.family === family));
-export const LAB: readonly LabProject[] = CATALOG.lab;
+/** The Lab's own section: the Lab projects no family's section shows. */
+export const LAB: readonly LabProject[] = CATALOG.lab.filter((project) => project.family === undefined);
 
 export const productById = (id: string | undefined): Product | undefined => PRODUCTS.find((product) => product.id === id);
 
 export const productPath = (product: Pick<Product, "id">): string => `/products/${product.id}`;
 
-/** The families that have products, in the site's order, each with its products in theirs. */
-export const productsByFamily = (): { family: ProductFamily; products: Product[] }[] =>
-  PRODUCT_FAMILIES.map((family) => ({ family, products: PRODUCTS.filter((product) => product.family === family) })).filter(
-    (group) => group.products.length > 0,
-  );
+/** The families that have products or Lab projects placed in them, in the site's order, each with its products, then its Lab projects, in theirs. */
+export const productsByFamily = (): { family: ProductFamily; products: Product[]; lab: LabProject[] }[] =>
+  PRODUCT_FAMILIES.map((family) => ({
+    family,
+    products: PRODUCTS.filter((product) => product.family === family),
+    lab: CATALOG.lab.filter((project) => project.family === family),
+  })).filter((group) => group.products.length + group.lab.length > 0);
 
 /** The version its package's release gives: its plugin.json's, its first npm package's, its PyPI release's. */
 export const packageVersionOf = (release: Release | undefined): string | undefined =>

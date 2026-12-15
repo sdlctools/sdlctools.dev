@@ -136,7 +136,8 @@ sessions:
   - { path: sessions/thing/run.jsonl, title: /thing, label: Run }
 guide: guides/thing
 links: { repo: "https://github.com/x/thing", docs: "https://x.dev/docs" }
-release: { pypi: thing }`),
+release: { pypi: thing }
+tags: [claude]`),
       "content/sessions/thing/run.jsonl": "{}\n",
       "src/views/blog/articles/guides/thing.mdx": "---\ntitle: T\nsummary: S\n---\n\nBody.\n",
       "content/products/idea.yaml": "name: Idea\nfamily: lab\nstage: private\norder: 1\naccent: 7\ntagline: Soon.\nsummary: Early.\n",
@@ -149,6 +150,7 @@ release: { pypi: thing }`),
         family: "tools",
         order: 1,
         accent: 2,
+        tags: ["claude"],
         tagline: "One line.",
         summary: "A paragraph.",
         why: ["Because."],
@@ -169,7 +171,7 @@ release: { pypi: thing }`),
   it.each([
     ["an unknown key", released("colour: red"), /thing\.yaml: unknown key "colour"/],
     ["a missing tagline", released().replace("tagline: One line.\n", ""), /"tagline" must be a non-empty string/],
-    ["an unknown family", released("", "gadgets"), /"family" must be one of platform, libraries, tools, skills, lab/],
+    ["an unknown family", released("", "gadgets"), /"family" must be one of platform, plugins, libraries, tools, skills, lab/],
     ["an accent out of the series", released().replace("accent: 2", "accent: 8"), /"accent" must be a whole number from 0 to 7/],
     ["an empty why", released().replace("why: [Because.]", "why: []"), /"why" must be a list of at least one non-empty string/],
     ["a step without a text", released().replace("{ title: First, text: Do this. }", "{ title: First }"), /how\[0\]: "text" must be a non-empty string/],
@@ -183,6 +185,9 @@ release: { pypi: thing }`),
     ["an empty release", released("release: {}"), /"release" must name one package source/],
     ["a GitHub release that isn't owner/name", released("release: { github: thing }"), /release\.github must be a GitHub repository, owner\/name/],
     ["a GitHub release beside a plugin's", released("release: { plugins: stack, github: sdlctools/plugins }", "platform"), /release\.github can't go with release\.plugins/],
+    ["tags that aren't kebab-case words", released("tags: [Claude Code]"), /"tags" must be a list of distinct kebab-case words/],
+    ["a tag twice", released("tags: [claude, claude]"), /"tags" must be a list of distinct kebab-case words/],
+    ["a Lab card in a family that isn't one", "name: Idea\nfamily: gadgets\nstage: private\norder: 1\naccent: 7\ntagline: Soon.\nsummary: Early.\n", /"family" must be one of platform, plugins, libraries, tools, skills, lab/],
     ["a bad npm name", released("release: { npm: [Not A Name] }"), /release\.npm must be a list of at least one npm package name/],
     ["code without a text", released("code: { language: bash }"), /code\.text must be a non-empty string/],
     ["not YAML", "name: [", /thing\.yaml: not valid YAML/],
@@ -201,6 +206,11 @@ release: { pypi: thing }`),
     expect(both).toMatchObject({ releaseRequest: { pypi: "thing" }, githubRequest: "x/thing" });
     expect(only).toMatchObject({ githubRequest: "x/only" });
     expect(only).not.toHaveProperty("releaseRequest");
+  });
+
+  it("reads a Lab card a family's section shows: a stage and a product family", () => {
+    const root = siteRoot({ "content/products/app.yaml": "name: App\nfamily: platform\nstage: in-development\norder: 1\naccent: 0\ntagline: Soon.\nsummary: Early.\n" });
+    expect(contentOf(root)).toEqual({ products: [], lab: [{ id: "app", name: "App", family: "platform", order: 1, accent: 0, tagline: "Soon.", summary: "Early.", stage: "in-development", links: [] }] });
   });
 
   it("refuses a Lab card with a released product's keys or no stage", async () => {
@@ -536,7 +546,8 @@ describe("the whole sync", () => {
     expect(result.out).toBe(join(root, "src/generated/products.fixtures.ts"));
     expect(result.written).toBe(true);
     expect(result.catalog.products.map((product) => product.id).sort()).toEqual(["cedit", "conversationjs", "dream-cli", "jira-sdlc", "marketplace", "stack", "xstate-online-editor"]);
-    expect(result.catalog.lab.map((project) => project.id)).toEqual(["sayit", "jira-sdlc-web"]);
+    expect(result.catalog.lab.map((project) => project.id)).toEqual(["jira-sdlc-web", "sayit"]);
+    expect(result.catalog.lab.find((project) => project.id === "jira-sdlc-web")?.family).toBe("platform");
     expect(result.warnings).toEqual([]);
     expect(readFileSync(result.out, "utf8")).toContain('"version": "0.9.4"');
     // Unchanged on a second run: not written again, so a running dev server isn't reloaded.

@@ -27,12 +27,13 @@ export default function ProductsMain() {
           <Typography sx={{ color: "text.secondary", mt: 2.5, maxWidth: 680, fontSize: { xs: "1.0625rem", md: "1.1875rem" }, lineHeight: 1.6 }}>{t("products.intro")}</Typography>
         </Wrap>
       </Box>
-      {productsByFamily().map(({ family, products }) => (
-        <Section key={family} id={`family-${family}`} eyebrow={t("products.familyEyebrow", { count: products.length })} title={t(`products.families.${family}`)} intro={t(`products.familyText.${family}`)} testId={`products-family-${family}`}>
+      {productsByFamily().map(({ family, products, lab }) => (
+        <Section key={family} id={`family-${family}`} eyebrow={t("products.familyEyebrow", { count: products.length + lab.length })} title={t(`products.families.${family}`)} intro={t(`products.familyText.${family}`)} testId={`products-family-${family}`}>
           <CardGrid label={t(`products.families.${family}`)} testId={`products-${family}`}>
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {[
+              ...products.map((product) => <ProductCard key={product.id} product={product} />),
+              ...lab.map((project) => <LabCard key={project.id} project={project} />),
+            ]}
           </CardGrid>
         </Section>
       ))}

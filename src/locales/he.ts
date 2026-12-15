@@ -94,15 +94,17 @@ const he: typeof en = {
     familyEyebrow_other: "{{count}} מוצרים",
     families: {
       platform: "פלטפורמה",
+      plugins: "תוספים",
       libraries: "ספריות",
       tools: "כלים",
       skills: "סקילים",
     },
     familyText: {
-      platform: "תוספים ל-Claude Code שמריצים את העבודה.",
+      platform: "לוח הבקרה של כל פרויקט שהתוספים מריצים.",
+      plugins: "תוספים ל-Claude Code שמריצים את העבודה.",
       libraries: "חבילות לבנות עליהן, ומה שהן מוציאות מהשיחות של סוכן.",
       tools: "כלי שורת פקודה לקבצים שסוכנים קוראים.",
-      skills: "סקילים של Claude Code שמכינים את העבודה, והקטלוג של התוספים.",
+      skills: "הקטלוג של התוספים, כל סקיל עם השיחה המוקלטת שלו.",
     },
   },
   lab: {

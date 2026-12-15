@@ -33,7 +33,8 @@ yarn sync (scripts/sync-products.ts → scripts/products/sync.ts), before yarn d
         ▼
 src/generated/products.ts           CATALOG: Catalog (src/data/types.ts), gitignored, written only when it changed
         │
-src/data/products.ts                PRODUCTS (by family, then order), LAB, productById, productsByFamily, versionOf…
+src/data/products.ts                PRODUCTS (by family, then order), LAB (the Lab section's), productById, productsByFamily
+                                    (each family's products, then its Lab cards), versionOf…
 ```
 
 - **A fetch that fails fails the sync**, naming the URL, whatever a stale cache holds: a build never ships facts it
@@ -55,9 +56,10 @@ The file's name is the product's id and address (`/products/<id>`), kebab-case. 
 | Key | Released product | Lab card | What |
 | --- | --- | --- | --- |
 | `name` | required | required | As shown, in English |
-| `family` | `platform`, `libraries`, `tools`, `skills` | `lab` | Its group; `lab` makes it a Lab card, with no page |
+| `family` | `platform`, `plugins`, `libraries`, `tools`, `skills` | `lab`, or a product family | Its group, its section. A file with a `stage` (or `family: lab`) is a Lab card, with no page: in the Lab's own section, or in a family's when it names one (the jira-sdlc web app in Platform), marked Lab and its stage there too |
 | `order` | required | required | Its place in its family (0–999), then by name |
 | `accent` | required | required | A theme series colour, 0–7: the product's own accent (decoration and large text only) |
+| `tags` | optional | — | Short kebab-case marks, shown as written on its card (beside the version) and in its hero: `[claude]` on the Claude Code plugins |
 | `tagline`, `summary` | required | required | One line; a paragraph |
 | `why` | required | — | Paragraphs |
 | `how` | required | — | Steps, `{ title, text }` each |

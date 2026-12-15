@@ -17,7 +17,8 @@ Each product is one file, `content/products/<id>.yaml`, the site's own words abo
 
 ```yaml
 name: cedit
-family: tools                 # platform | libraries | tools | skills, or lab for a Lab card (no page)
+family: tools                 # platform | plugins | libraries | tools | skills, or lab for a Lab card (no page)
+tags: [claude]                # optional: short marks on its card and page
 order: 1                      # its place in its family
 accent: 3                     # a theme series colour, 0–7
 tagline: One line.
@@ -32,8 +33,9 @@ links: { site: https://…, docs: https://…, marketplace: https://…, repo: h
 release: { pypi: cedit, github: sdlctools/cedit }   # or { plugins: jira-sdlc }, or { npm: [...] }; github alone too
 ```
 
-A Lab card takes `name`, `family: lab`, `stage` (`proof-of-concept`, `in-development` or `private`), `order`, `accent`, `tagline`,
-`summary` and optional `links`. Unknown keys fail.
+A Lab card takes `name`, `family`, `stage` (`proof-of-concept`, `in-development` or `private`), `order`, `accent`,
+`tagline`, `summary` and optional `links`: with `family: lab` it is in the Lab's own section, with a product family in
+that family's (still marked Lab and its stage, and still no page). Unknown keys fail.
 
 **Released facts are read at build time.** `yarn sync` (before `dev` and `build`) reads each product's release from
 where it is released — the plugins' manifests in [sdlctools/plugins](https://github.com/sdlctools/plugins) at the tag

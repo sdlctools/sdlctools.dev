@@ -436,10 +436,23 @@ type ProductWords = Omit<Product, "release" | "github"> & { releaseRequest?: Rel
 
 export type Content = { products: ProductWords[]; lab: LabProject[] };
 
-const RELEASED_KEYS = ["name", "family", "order", "accent", "tagline", "summary", "why", "how", "code", "sessions", "guide", "links", "release"] as const;
+const RELEASED_KEYS = ["name", "family", "order", "accent", "tags", "tagline", "summary", "why", "how", "code", "sessions", "guide", "links", "release"] as const;
 const LAB_KEYS = ["name", "family", "order", "accent", "tagline", "summary", "stage", "links"] as const;
 /** The links a content file writes; a package's page (npm, PyPI) comes from its release. */
 const WRITTEN_LINKS: readonly LinkKind[] = LINK_KINDS.filter((kind) => kind !== "npm" && kind !== "pypi");
+
+const TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** `tags`: short kebab-case marks (`claude`), shown as written; none when absent. */
+const tagsOf = (object: Json, shown: string, problems: string[]): string[] => {
+  const value = object.tags;
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length === 0 || !value.every((tag) => typeof tag === "string" && TAG.test(tag)) || new Set(value).size !== value.length) {
+    problems.push(`${shown}: "tags" must be a list of distinct kebab-case words (claude)`);
+    return [];
+  }
+  return value as string[];
+};
 
 const unknownKeys = (object: Json, allowed: readonly string[], shown: string, problems: string[]) => {
   for (const key of Object.keys(object)) if (!allowed.includes(key)) problems.push(`${shown}: unknown key "${key}" (allowed: ${allowed.join(", ")})`);
@@ -593,8 +606,10 @@ const byOrder = <T extends { order: number; name: string }>(a: T, b: T) => a.ord
 
 /**
  * **The site's words**, every file of `content/products/` checked: its name
- * is the product's id (kebab-case); `family: lab` is a Lab card (its own,
- * smaller set of keys), any other family a released product's page.
+ * is the product's id (kebab-case); a file with a `stage` (or `family: lab`)
+ * is a Lab card (its own, smaller set of keys), shown in the Lab, or in a
+ * family's section when its `family` names one; any other file a released
+ * product's page.
  * `guide` names a Blog article (`src/views/blog/articles/<guide>.mdx`) that
  * must be there; a session's log must be under `content/sessions/`.
  */
@@ -634,11 +649,14 @@ export const readContent = (contentDir: string, articlesDir: string): Content =>
       summary: text(data, "summary", shown, problems),
       links: linksOf(data, shown, problems),
     };
-    if (family === "lab") {
+    if (family === "lab" || data.stage !== undefined) {
       unknownKeys(data, LAB_KEYS, shown, problems);
       const stage = data.stage;
       if (typeof stage !== "string" || !(LAB_STAGES as readonly string[]).includes(stage)) problems.push(`${shown}: "stage" must be one of ${LAB_STAGES.join(", ")}`);
-      lab.push({ ...base, stage: stage as LabStage });
+      if (family !== "lab" && (typeof family !== "string" || !(PRODUCT_FAMILIES as readonly string[]).includes(family))) {
+        problems.push(`${shown}: "family" must be one of ${[...PRODUCT_FAMILIES, "lab"].join(", ")}`);
+      }
+      lab.push({ ...base, ...(family !== "lab" && { family: family as ProductFamily }), stage: stage as LabStage });
       continue;
     }
     if (typeof family !== "string" || !(PRODUCT_FAMILIES as readonly string[]).includes(family)) {
@@ -657,6 +675,7 @@ export const readContent = (contentDir: string, articlesDir: string): Content =>
     products.push({
       ...base,
       family: family as ProductFamily,
+      tags: tagsOf(data, shown, problems),
       why: textList(data, "why", shown, problems),
       how: stepsOf(data, shown, problems),
       ...(code !== undefined && { code }),

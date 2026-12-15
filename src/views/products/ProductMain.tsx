@@ -58,6 +58,11 @@ const Hero = ({ product }: { product: Product }) => {
         </Typography>
         <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1, mt: 3 }} data-testid="product-tags">
           <Tag colour={(theme) => accentOf(theme, product.accent)}>{t("product.released")}</Tag>
+          {product.tags.map((tag) => (
+            <Tag key={tag} testId={`product-tag-${tag}`}>
+              <En>{tag}</En>
+            </Tag>
+          ))}
           {version !== undefined && <Tag testId="product-version">v{version}</Tag>}
           {license !== undefined && <Tag>{license}</Tag>}
         </Stack>

@@ -8,7 +8,7 @@
 */
 
 /** A released product's family, in the order the site groups them. */
-export const PRODUCT_FAMILIES = ["platform", "libraries", "tools", "skills"] as const;
+export const PRODUCT_FAMILIES = ["platform", "plugins", "libraries", "tools", "skills"] as const;
 export type ProductFamily = (typeof PRODUCT_FAMILIES)[number];
 
 /** Where a link goes, in the order a product page lists them. */
@@ -93,6 +93,8 @@ export type Product = {
   order: number;
   /** Its accent: a series colour of the theme (0–7), so 3:1 on every surface. */
   accent: number;
+  /** Short marks shown as written on its card and its page (`claude`); none for most. */
+  tags: string[];
   tagline: string;
   summary: string;
   why: string[];
@@ -113,10 +115,12 @@ export type Product = {
 export const LAB_STAGES = ["proof-of-concept", "in-development", "private"] as const;
 export type LabStage = (typeof LAB_STAGES)[number];
 
-/** **Early or unreleased work**: a card, no page. */
+/** **Early or unreleased work**: a card, no page; in the Lab, or in a family's section when it names one. */
 export type LabProject = {
   id: string;
   name: string;
+  /** The family whose section shows it; none: the Lab's own section. */
+  family?: ProductFamily;
   order: number;
   accent: number;
   tagline: string;

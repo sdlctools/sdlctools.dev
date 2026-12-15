@@ -1,8 +1,9 @@
-# A Lab card: its repository is public; still in development (its README: history today, skill runs next).
+# A Lab card in the Platform section: its repository is public; still in development (its README: history today,
+# skill runs next).
 name: jira-sdlc web app
-family: lab
+family: platform
 stage: in-development
-order: 2
+order: 1
 accent: 0
 tagline: The control plane for every jira-sdlc project.
 summary: >-

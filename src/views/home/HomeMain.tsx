@@ -115,7 +115,7 @@ export default function HomeMain() {
 
       <Section id="home-products" eyebrow={t("home.products.eyebrow")} title={t("home.products.title")} intro={t("home.products.intro")} more={{ to: "/products", label: t("home.products.all") }} testId="home-products">
         <Stack spacing={{ xs: 5, md: 6 }}>
-          {productsByFamily().map(({ family, products }) => (
+          {productsByFamily().map(({ family, products, lab }) => (
             <Box key={family} sx={{ display: "grid", gap: { xs: 2, md: 4 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 3fr)" } }} data-testid={`home-family-${family}`}>
               <Box>
                 <Typography component="h3" sx={(theme) => ({ fontFamily: monospaceOf(theme), fontSize: "0.8125rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600, mb: 1 })}>
@@ -125,10 +125,11 @@ export default function HomeMain() {
                   {t(`products.familyText.${family}`)}
                 </Typography>
               </Box>
-              <CardGrid label={t(`products.families.${family}`)} testId={`home-products-${family}`} columns={products.length > 2 ? 3 : 2}>
-                {products.map((product) => (
-                  <ProductCard key={product.id} product={product} headingLevel="h4" />
-                ))}
+              <CardGrid label={t(`products.families.${family}`)} testId={`home-products-${family}`} columns={products.length + lab.length > 2 ? 3 : 2}>
+                {[
+                  ...products.map((product) => <ProductCard key={product.id} product={product} headingLevel="h4" />),
+                  ...lab.map((project) => <LabCard key={project.id} project={project} headingLevel="h4" />),
+                ]}
               </CardGrid>
             </Box>
           ))}

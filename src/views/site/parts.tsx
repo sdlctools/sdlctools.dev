@@ -168,7 +168,7 @@ const cardSx = (accent: number) => (theme: Theme) => ({
 
 const stretched = { "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "inherit" } } as const;
 
-/** **A product as a card**: its accent, name (the link to its page), version and tagline. */
+/** **A product as a card**: its accent, its tags and version, its name (the link to its page) and tagline. */
 export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product; headingLevel?: "h2" | "h3" | "h4" }) => {
   const { t } = useTranslation();
   const version = versionOf(product);
@@ -176,7 +176,14 @@ export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product
     <Box data-testid={`product-card-${product.id}`} sx={cardSx(product.accent)}>
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
         <Box aria-hidden sx={(theme) => ({ width: 10, height: 10, borderRadius: "3px", bgcolor: accentOf(theme, product.accent) })} />
-        {version !== undefined ? <Tag testId={`product-card-${product.id}-version`}>v{version}</Tag> : <Tag>{t(`products.families.${product.family}`)}</Tag>}
+        <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {product.tags.map((tag) => (
+            <Tag key={tag} testId={`product-card-${product.id}-tag-${tag}`}>
+              <En>{tag}</En>
+            </Tag>
+          ))}
+          {version !== undefined ? <Tag testId={`product-card-${product.id}-version`}>v{version}</Tag> : <Tag>{t(`products.families.${product.family}`)}</Tag>}
+        </Stack>
       </Stack>
       <Typography component={headingLevel} sx={(theme) => ({ fontFamily: monospaceOf(theme), fontWeight: 700, fontSize: "1.125rem", letterSpacing: "-0.02em" })}>
         <Link component={RouterLink} to={productPath(product)} color="inherit" underline="none" sx={{ ...stretched, "&:focus-visible": { outline: "none" } }}>
@@ -191,7 +198,7 @@ export const ProductCard = ({ product, headingLevel = "h3" }: { product: Product
 };
 
 /** **A Lab project as a card**: marked Lab and its stage; no page, so no link of its own (a link out if it has one). */
-export const LabCard = ({ project, headingLevel = "h3" }: { project: LabProject; headingLevel?: "h2" | "h3" }) => {
+export const LabCard = ({ project, headingLevel = "h3" }: { project: LabProject; headingLevel?: "h2" | "h3" | "h4" }) => {
   const { t } = useTranslation();
   const link = project.links[0];
   return (

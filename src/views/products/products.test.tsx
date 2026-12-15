@@ -27,15 +27,21 @@ describe("the products page (/products)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Everything sdlctools makes" })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Products — sdlctools"));
     const families = productsByFamily();
-    expect(families.map((group) => group.family)).toEqual(["platform", "libraries", "tools", "skills"]);
-    for (const { family, products } of families) {
+    expect(families.map((group) => group.family)).toEqual(["platform", "plugins", "libraries", "tools", "skills"]);
+    for (const { family, products, lab } of families) {
       const section = within(screen.getByTestId(`products-family-${family}`));
-      expect(section.getAllByRole("listitem")).toHaveLength(products.length);
+      expect(section.getAllByRole("listitem")).toHaveLength(products.length + lab.length);
       for (const product of products) expect(section.getByRole("link", { name: product.name })).toHaveAttribute("href", `/products/${product.id}`);
     }
-    expect(screen.getByTestId("products-family-platform")).toHaveTextContent("1 product");
+    // The platform: the jira-sdlc web app, a Lab card placed there (no page), marked Lab and in development.
+    const platform = within(screen.getByTestId("products-family-platform"));
+    expect(platform.getByText("1 product")).toBeInTheDocument();
+    expect(within(platform.getByTestId("lab-card-jira-sdlc-web")).getByText("Lab")).toBeInTheDocument();
+    expect(platform.getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
+    const plugins = within(screen.getByTestId("products-family-plugins"));
+    expect(plugins.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/products/jira-sdlc", "/products/stack"]);
     const skills = within(screen.getByTestId("products-family-skills"));
-    expect(skills.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/products/marketplace", "/products/stack"]);
+    expect(skills.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/products/marketplace"]);
     const lab = within(screen.getByTestId("products-lab"));
     expect(lab.getAllByRole("listitem")).toHaveLength(LAB.length);
   });
@@ -43,6 +49,10 @@ describe("the products page (/products)", () => {
   it("shows each card's version as its release says, none for a product with no release", () => {
     renderApp("/products");
     expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent("v0.1.0");
+    // The plugins carry their claude tag beside the version.
+    expect(screen.getByTestId("product-card-jira-sdlc-tag-claude")).toHaveTextContent("claude");
+    expect(screen.getByTestId("product-card-stack-tag-claude")).toHaveTextContent("claude");
+    expect(screen.queryByTestId("product-card-cedit-tag-claude")).toBeNull();
     expect(screen.getByTestId("product-card-conversationjs-version")).toHaveTextContent("v0.1.6");
     expect(screen.getByTestId("product-card-dream-cli-version")).toHaveTextContent("v0.1.0");
     expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent("v0.1.1");
@@ -86,6 +96,7 @@ describe("a product's page (/products/:id)", () => {
     await preloadSessions(...productById("jira-sdlc")!.sessions.map((session) => session.path));
     renderApp("/products/jira-sdlc");
     await screen.findByTestId("product-jira-sdlc");
+    expect(screen.getByTestId("product-tag-claude")).toHaveTextContent("claude");
     expect(screen.getByTestId("product-version")).toHaveTextContent("v0.9.4");
     const release = within(screen.getByTestId("product-release"));
     expect(release.getByRole("link", { name: "sdlctools/plugins v0.10.0" })).toHaveAttribute("href", "https://github.com/sdlctools/plugins/releases/tag/v0.10.0");
