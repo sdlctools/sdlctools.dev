@@ -112,6 +112,7 @@ const he: typeof en = {
     badge: "מעבדה",
     stages: {
       "proof-of-concept": "הוכחת היתכנות",
+      "in-development": "בפיתוח",
       private: "פרטי בינתיים",
     },
   },

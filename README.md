@@ -32,7 +32,7 @@ links: { site: https://…, docs: https://…, marketplace: https://…, repo: h
 release: { pypi: cedit, github: sdlctools/cedit }   # or { plugins: jira-sdlc }, or { npm: [...] }; github alone too
 ```
 
-A Lab card takes `name`, `family: lab`, `stage` (`proof-of-concept` or `private`), `order`, `accent`, `tagline`,
+A Lab card takes `name`, `family: lab`, `stage` (`proof-of-concept`, `in-development` or `private`), `order`, `accent`, `tagline`,
 `summary` and optional `links`. Unknown keys fail.
 
 **Released facts are read at build time.** `yarn sync` (before `dev` and `build`) reads each product's release from

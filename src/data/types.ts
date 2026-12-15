@@ -110,7 +110,7 @@ export type Product = {
 };
 
 /** How far a Lab project is: shown as a mark on its card. */
-export const LAB_STAGES = ["proof-of-concept", "private"] as const;
+export const LAB_STAGES = ["proof-of-concept", "in-development", "private"] as const;
 export type LabStage = (typeof LAB_STAGES)[number];
 
 /** **Early or unreleased work**: a card, no page. */

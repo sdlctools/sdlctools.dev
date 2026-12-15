@@ -66,7 +66,7 @@ The file's name is the product's id and address (`/products/<id>`), kebab-case. 
 | `guide` | optional | — | A Blog article's path (`guides/<name>`), for a product with no docs of its own; must exist |
 | `links` | optional | optional | `site`, `docs`, `marketplace`, `repo`: https URLs. The package page (`npm`, `pypi`) comes from the release |
 | `release` | optional | — | At most one package source: `{ plugins: <plugin> }`, `{ npm: [<package>, …] }` (the first is the one to install) or `{ pypi: <package> }`; and/or `github: <owner/name>`, its repository's latest GitHub release (not with `plugins`: a plugin's release is already the marketplace's tag) |
-| `stage` | — | required | `proof-of-concept` or `private` |
+| `stage` | — | required | `proof-of-concept`, `in-development` or `private` |
 
 The words are **English data**: shown as written, marked `lang="en"` under Hebrew (`En`, `views/site/parts.tsx`).
 Never invent a figure, a customer or a quote: every claim comes from the product's README or its release.

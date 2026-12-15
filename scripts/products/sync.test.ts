@@ -206,7 +206,7 @@ release: { pypi: thing }`),
   it("refuses a Lab card with a released product's keys or no stage", async () => {
     const root = siteRoot({ "content/products/idea.yaml": "name: Idea\nfamily: lab\norder: 1\naccent: 0\ntagline: t\nsummary: s\nwhy: [x]\n" });
     const problems = await problemsOf(() => contentOf(root));
-    expect(problems).toEqual(expect.arrayContaining([expect.stringMatching(/idea\.yaml: unknown key "why"/), expect.stringMatching(/"stage" must be one of proof-of-concept, private/)]));
+    expect(problems).toEqual(expect.arrayContaining([expect.stringMatching(/idea\.yaml: unknown key "why"/), expect.stringMatching(/"stage" must be one of proof-of-concept, in-development, private/)]));
   });
 
   it("refuses a file that isn't .yaml, a name that isn't kebab-case, and an empty folder", async () => {

@@ -126,6 +126,7 @@ const en = {
     badge: "Lab",
     stages: {
       "proof-of-concept": "Proof of concept",
+      "in-development": "In development",
       private: "Private for now",
     },
   },

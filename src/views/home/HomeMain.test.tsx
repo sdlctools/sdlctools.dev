@@ -49,7 +49,8 @@ describe("the home page", () => {
       expect(card.queryByRole("link", { name: project.name })).toBeNull();
     }
     expect(within(lab.getByTestId("lab-card-sayit")).getByTestId("lab-card-sayit-stage")).toHaveTextContent("Proof of concept");
-    expect(within(lab.getByTestId("lab-card-jira-sdlc-web")).getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("Private for now");
+    expect(within(lab.getByTestId("lab-card-jira-sdlc-web")).getByTestId("lab-card-jira-sdlc-web-stage")).toHaveTextContent("In development");
+    expect(within(lab.getByTestId("lab-card-jira-sdlc-web")).getByRole("link", { name: "Repository" })).toHaveAttribute("href", "https://github.com/sdlctools/jira-sdlc-web");
   });
 
   it("has the maker in a line, and the latest published articles, never a draft", () => {
