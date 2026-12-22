@@ -231,8 +231,6 @@ const he: typeof en = {
   footer: {
     products: "מוצרים",
     site: "האתר",
-    elsewhere: "במקומות אחרים",
-    marketplace: "חנות התוספים",
   },
   blog: {
     title: "בלוג",

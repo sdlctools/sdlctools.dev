@@ -92,7 +92,7 @@ describe("the frame", () => {
 });
 
 describe("the footer", () => {
-  it("has every product under its family, the wordmark home, the site's pages (not the hidden About) and the brand elsewhere", () => {
+  it("has every product under its family, the wordmark home, the site's pages (not the hidden About) and GitHub, the one link out", () => {
     renderApp("/products");
     const footer = within(screen.getByRole("contentinfo"));
     // The slogan is the home page's own, not repeated on every page.
@@ -105,8 +105,7 @@ describe("the footer", () => {
     const site = within(footer.getByRole("navigation", { name: "Site" }));
     expect(site.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
     expect(site.queryByRole("link", { name: "About" })).toBeNull();
-    const elsewhere = within(footer.getByRole("navigation", { name: "Elsewhere" }));
-    expect(elsewhere.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", GITHUB_URL);
-    expect(elsewhere.getByRole("link", { name: "conversationjs.dev" })).toHaveAttribute("href", "https://conversationjs.dev");
+    expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", GITHUB_URL);
+    expect(footer.getAllByRole("link").filter((link) => !link.getAttribute("href")?.startsWith("/"))).toHaveLength(1);
   });
 });

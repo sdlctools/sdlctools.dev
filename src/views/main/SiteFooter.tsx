@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import GitHubIcon from "@mui/icons-material/GitHub";
 import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -15,11 +16,6 @@ import { Wordmark } from "./Wordmark";
 const linkSx = { color: "text.secondary", fontSize: "0.875rem", "&:hover": { color: "text.primary" } } as const;
 const Internal = ({ to, children }: { to: string; children: ReactNode }) => (
   <Link component={RouterLink} to={to} underline="none" sx={linkSx}>
-    {children}
-  </Link>
-);
-const External = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link href={href} target="_blank" rel="noopener" underline="none" sx={linkSx}>
     {children}
   </Link>
 );
@@ -42,7 +38,7 @@ const FAMILIES = productsByFamily().filter(({ products }) => products.length > 0
  * **The site's footer** — two bands. The products, a column per family,
  * each with its accent as on its card; under a hairline, the wordmark
  * (home), the site's pages (the legal pages too, in a build that has them:
- * `views/legal/legalPages.ts`) and the brand's places elsewhere.
+ * `views/legal/legalPages.ts`) and the brand's GitHub.
  */
 export const SiteFooter = () => {
   const { t } = useTranslation();
@@ -82,8 +78,8 @@ export const SiteFooter = () => {
         <Box
           sx={{
             display: "flex",
-            flexDirection: { xs: "column", md: "row" },
-            alignItems: { xs: "flex-start", md: "center" },
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "flex-start", sm: "center" },
             columnGap: 5,
             rowGap: 2.5,
             py: 3,
@@ -107,15 +103,10 @@ export const SiteFooter = () => {
               )),
             ]}
           </LinkRow>
-          <Box sx={{ marginInlineStart: { md: "auto" } }}>
-            <LinkRow label={t("footer.elsewhere")}>
-              {[
-                <External key="github" href={GITHUB_URL}>GitHub</External>,
-                <External key="marketplace" href="https://sdlctools.github.io/marketplace/">{t("footer.marketplace")}</External>,
-                <External key="conversationjs" href="https://conversationjs.dev">conversationjs.dev</External>,
-              ]}
-            </LinkRow>
-          </Box>
+          <Link href={GITHUB_URL} target="_blank" rel="noopener" underline="none" sx={{ ...linkSx, display: "inline-flex", alignItems: "center", gap: 1, marginInlineStart: { sm: "auto" } }}>
+            <GitHubIcon sx={{ fontSize: "1.25rem" }} />
+            GitHub
+          </Link>
         </Box>
       </Wrap>
     </Box>

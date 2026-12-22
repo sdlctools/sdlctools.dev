@@ -251,8 +251,6 @@ const en = {
   footer: {
     products: "Products",
     site: "Site",
-    elsewhere: "Elsewhere",
-    marketplace: "The plugins' marketplace",
   },
   blog: {
     title: "Blog",

@@ -20,7 +20,7 @@ SiteHeader     sticky, blurred: the wordmark (home) · Products, Blog, About (SI
                NavDrawer with the sections, Settings and GitHub, and a navigation closes it
 main           #main-content, named by the page's title; the hidden h1 unless the page renders its own
   frame        "bleed": the page alone · "wide": the window's width, padded · default: the content's width (Wrap), padded
-SiteFooter     the products by family; under them the wordmark, the site's pages (and the legal pages when on), elsewhere
+SiteFooter     the products by family; under them the wordmark, the site's pages (and the legal pages when on), GitHub
 ```
 
 - **The window scrolls**, not `main`. A move to another page starts at its top (`window.scrollTo`, not on the
