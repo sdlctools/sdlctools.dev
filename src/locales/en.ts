@@ -8,8 +8,6 @@
 const en = {
   app: {
     brandText: "sdlctools",
-    /** The brand's caption, the user's own words: a slogan, written alike in every language. */
-    caption: "sdlctools: built by agents, for agents",
     /** The site's description — every page's `<meta name="description">` with none of its own (`views/main/DocumentHead.tsx`). */
     description:
       "sdlctools: Claude Code plugins, libraries, tools and skills for software work with coding agents. Built by agents, for agents.",
@@ -251,11 +249,8 @@ const en = {
   },
   /** The site's footer (`views/main/SiteFooter.tsx`). */
   footer: {
-    madeBy: "Made with Claude Code.",
     products: "Products",
     site: "Site",
-    elsewhere: "Elsewhere",
-    marketplace: "The plugins' marketplace",
   },
   blog: {
     title: "Blog",

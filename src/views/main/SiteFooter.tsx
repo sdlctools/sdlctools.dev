@@ -1,31 +1,17 @@
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import GitHubIcon from "@mui/icons-material/GitHub";
 import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
-import { monospaceOf } from "../../design-system/theme";
-import { PRODUCTS, productPath } from "../../data/products";
+import { productPath, productsByFamily } from "../../data/products";
 import { LEGAL_ROUTES } from "../legal/legalPages";
-import { En } from "../site/parts";
+import { En, Wrap } from "../site/parts";
+import { accentOf } from "../site/style";
 import { GITHUB_URL, SHOW_ABOUT } from "./siteNav";
 import { Wordmark } from "./Wordmark";
-
-/** A column of the footer: a heading and its links, as a named navigation. */
-const Column = ({ id, title, children }: { id: string; title: string; children: ReactNode[] }) => (
-  <Box component="nav" aria-labelledby={`footer-${id}`}>
-    <Typography id={`footer-${id}`} component="h2" sx={(theme) => ({ fontFamily: monospaceOf(theme), fontSize: "0.75rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "text.secondary", mb: 1.5 })}>
-      {title}
-    </Typography>
-    <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1 }}>
-      {children.map((child, index) => (
-        <li key={index}>{child}</li>
-      ))}
-    </Box>
-  </Box>
-);
 
 const linkSx = { color: "text.secondary", fontSize: "0.875rem", "&:hover": { color: "text.primary" } } as const;
 const Internal = ({ to, children }: { to: string; children: ReactNode }) => (
@@ -33,42 +19,78 @@ const Internal = ({ to, children }: { to: string; children: ReactNode }) => (
     {children}
   </Link>
 );
-const External = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link href={href} target="_blank" rel="noopener" underline="none" sx={linkSx}>
-    {children}
-  </Link>
+
+/** Links in a line, wrapping when they must, as a named navigation. */
+const LinkRow = ({ label, children }: { label: string; children: ReactNode[] }) => (
+  <Box component="nav" aria-label={label}>
+    <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexWrap: "wrap", columnGap: 3, rowGap: 1 }}>
+      {children.map((child, index) => (
+        <li key={index}>{child}</li>
+      ))}
+    </Box>
+  </Box>
 );
 
+/** The families the footer lists: those with a product (a Lab project has no page to link to). */
+const FAMILIES = productsByFamily().filter(({ products }) => products.length > 0);
+
 /**
- * **The site's footer** — the wordmark and the caption, the products, the
- * site's pages, and the brand's places elsewhere; the legal pages too, in a
- * build that has them (`views/legal/legalPages.ts`).
+ * **The site's footer** — two bands. The products, a column per family,
+ * each with its accent as on its card; under a hairline, the wordmark
+ * (home), the site's pages (the legal pages too, in a build that has them:
+ * `views/legal/legalPages.ts`) and the brand's GitHub.
  */
 export const SiteFooter = () => {
   const { t } = useTranslation();
   return (
     <Box component="footer" data-testid="site-footer" sx={{ borderBlockStart: "1px solid", borderColor: "divider", mt: "auto" }}>
-      <Box sx={{ maxWidth: 1200, mx: "auto", px: { xs: 2, sm: 3, md: 4 }, py: { xs: 5, md: 7 } }}>
-        <Box sx={{ display: "grid", gap: 4, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", md: "minmax(0, 2fr) repeat(3, minmax(0, 1fr))" } }}>
-          <Stack spacing={1.5} sx={{ alignItems: "flex-start" }}>
+      <Wrap sx={{ py: { xs: 5, md: 6 } }}>
+        <Box
+          component="nav"
+          aria-label={t("footer.products")}
+          sx={{
+            display: "grid",
+            columnGap: { xs: 2, sm: 4 },
+            rowGap: 4,
+            gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(3, minmax(0, 1fr))", lg: `repeat(${FAMILIES.length}, minmax(0, 1fr))` },
+          }}
+        >
+          {FAMILIES.map(({ family, products }) => (
+            <div key={family}>
+              <Typography id={`footer-${family}`} component="h2" sx={{ fontSize: "0.875rem", fontWeight: 600, lineHeight: 1.5, mb: 1.5 }}>
+                {t(`products.families.${family}`)}
+              </Typography>
+              <Box component="ul" aria-labelledby={`footer-${family}`} sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1 }}>
+                {products.map((product) => (
+                  <Box component="li" key={product.id} sx={{ display: "flex", alignItems: "baseline", gap: 1 }}>
+                    <Box aria-hidden sx={(theme) => ({ width: 7, height: 7, flexShrink: 0, borderRadius: "2px", bgcolor: accentOf(theme, product.accent) })} />
+                    <Internal to={productPath(product)}>
+                      <En>{product.name}</En>
+                    </Internal>
+                  </Box>
+                ))}
+              </Box>
+            </div>
+          ))}
+        </Box>
+      </Wrap>
+      <Wrap>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "flex-start", sm: "center" },
+            columnGap: 5,
+            rowGap: 2.5,
+            py: 3,
+            borderBlockStart: "1px solid",
+            borderColor: "divider",
+          }}
+        >
+          <Link component={RouterLink} to="/" underline="none" color="inherit" aria-label={t("nav.home")} sx={{ display: "inline-flex", borderRadius: 1 }}>
             <Wordmark size={24} />
-            <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 320 }}>
-              <span lang="en" dir="ltr">
-                {t("app.caption")}
-              </span>
-            </Typography>
-            <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 320 }}>
-              {t("footer.madeBy")}
-            </Typography>
-          </Stack>
-          <Column id="products" title={t("footer.products")}>
-            {PRODUCTS.map((product) => (
-              <Internal key={product.id} to={productPath(product)}>
-                <En>{product.name}</En>
-              </Internal>
-            ))}
-          </Column>
-          <Column id="site" title={t("footer.site")}>
+          </Link>
+          <LinkRow label={t("footer.site")}>
             {[
               <Internal key="products" to="/products">{t("nav.products")}</Internal>,
               <Internal key="blog" to="/blog">{t("nav.blog")}</Internal>,
@@ -80,16 +102,13 @@ export const SiteFooter = () => {
                 </Internal>
               )),
             ]}
-          </Column>
-          <Column id="elsewhere" title={t("footer.elsewhere")}>
-            {[
-              <External key="github" href={GITHUB_URL}>GitHub</External>,
-              <External key="marketplace" href="https://sdlctools.github.io/marketplace/">{t("footer.marketplace")}</External>,
-              <External key="conversationjs" href="https://conversationjs.dev">conversationjs.dev</External>,
-            ]}
-          </Column>
+          </LinkRow>
+          <Link href={GITHUB_URL} target="_blank" rel="noopener" underline="none" sx={{ ...linkSx, display: "inline-flex", alignItems: "center", gap: 1, marginInlineStart: { sm: "auto" } }}>
+            <GitHubIcon sx={{ fontSize: "1.25rem" }} />
+            GitHub
+          </Link>
         </Box>
-      </Box>
+      </Wrap>
     </Box>
   );
 };

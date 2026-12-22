@@ -7,7 +7,6 @@ import type en from "./en";
 const he: typeof en = {
   app: {
     brandText: "sdlctools",
-    caption: "sdlctools: built by agents, for agents",
     description:
       "sdlctools: תוספים ל-Claude Code, ספריות, כלים וסקילים לעבודת תוכנה עם סוכני קוד. נבנה על ידי סוכנים, בשביל סוכנים.",
     shareImageAlt: "הסמל של sdlctools, אריח בצבע מנטה ועליו שורת פקודה, לצד המילה sdlctools בגופן קבוע רוחב על רקע כמעט שחור.",
@@ -230,11 +229,8 @@ const he: typeof en = {
     },
   },
   footer: {
-    madeBy: "נבנה עם Claude Code.",
     products: "מוצרים",
     site: "האתר",
-    elsewhere: "במקומות אחרים",
-    marketplace: "חנות התוספים",
   },
   blog: {
     title: "בלוג",
