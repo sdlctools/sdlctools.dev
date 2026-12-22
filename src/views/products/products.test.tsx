@@ -21,6 +21,9 @@ const skips = () => {
   return levels.filter((level, index) => index > 0 && level > levels[index - 1] + 1);
 };
 
+/** The page's own content: the footer lists the families too, a heading each. */
+const page = () => within(screen.getByRole("main"));
+
 describe("the products page (/products)", () => {
   it("is every released product as a card, by family (the Lab's own section hidden for now)", async () => {
     renderApp("/products");
@@ -45,8 +48,8 @@ describe("the products page (/products)", () => {
     expect(linksOf("python")).toEqual(["/products/cedit", "/products/cl10n", "/products/dream-cli"]);
     expect(linksOf("plugins")).toEqual(["/products/jira-sdlc", "/products/stack"]);
     expect(linksOf("skills")).toEqual(["/products/marketplace"]);
-    expect(screen.getByRole("heading", { level: 2, name: "Coding assistants skills" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Claude Code plugins" })).toBeInTheDocument();
+    expect(page().getByRole("heading", { level: 2, name: "Coding assistants skills" })).toBeInTheDocument();
+    expect(page().getByRole("heading", { level: 2, name: "Claude Code plugins" })).toBeInTheDocument();
     // The Lab's own section is hidden for now (SHOW_LAB); its cards stay in the data.
     expect(LAB.length).toBeGreaterThan(0);
     expect(screen.queryByTestId("products-lab")).toBeNull();
@@ -60,8 +63,8 @@ describe("the products page (/products)", () => {
     expect(screen.getByTestId("product-card-cedit-version")).toHaveTextContent(/^PyPIv0\.3\.6$/);
     expect(screen.getByTestId("product-card-stack-version")).toHaveTextContent(/^v0\.11\.0$/);
     expect(screen.getByTestId("product-card-xstate-online-editor-version")).toHaveTextContent(/^v0\.1\.1$/);
-    expect(screen.getByRole("heading", { level: 2, name: "JS/TS libraries" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Python packages" })).toBeInTheDocument();
+    expect(page().getByRole("heading", { level: 2, name: "JS/TS libraries" })).toBeInTheDocument();
+    expect(page().getByRole("heading", { level: 2, name: "Python packages" })).toBeInTheDocument();
     // The plugins carry their claude tag beside the version.
     expect(screen.getByTestId("product-card-jira-sdlc-tag-claude")).toHaveTextContent("claude");
     expect(screen.getByTestId("product-card-stack-tag-claude")).toHaveTextContent("claude");
@@ -80,7 +83,7 @@ describe("the products page (/products)", () => {
     await i18n.changeLanguage("he");
     renderApp("/products");
     expect(screen.getByRole("heading", { level: 1, name: "כל מה ש-sdlctools עושה" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "פלטפורמות רשת" })).toBeInTheDocument();
+    expect(page().getByRole("heading", { level: 2, name: "פלטפורמות רשת" })).toBeInTheDocument();
     expect(skips()).toEqual([]);
     await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
   });
