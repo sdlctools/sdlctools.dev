@@ -92,12 +92,16 @@ describe("the frame", () => {
 });
 
 describe("the footer", () => {
-  it("has the caption, every product, the site's pages (not the hidden About) and the brand elsewhere", () => {
+  it("has every product under its family, the wordmark home, the site's pages (not the hidden About) and the brand elsewhere", () => {
     renderApp("/products");
     const footer = within(screen.getByRole("contentinfo"));
-    expect(footer.getByText("sdlctools: built by agents, for agents")).toHaveAttribute("lang", "en");
+    // The slogan is the home page's own, not repeated on every page.
+    expect(footer.queryByText(/built by agents, for agents/)).toBeNull();
+    expect(footer.getByRole("link", { name: "sdlctools, home" })).toHaveAttribute("href", "/");
     const products = within(footer.getByRole("navigation", { name: "Products" }));
     expect(products.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(PRODUCTS.map((product) => `/products/${product.id}`));
+    const python = within(products.getByRole("list", { name: "Python packages" }));
+    expect(python.getAllByRole("link").map((link) => link.textContent)).toEqual(PRODUCTS.filter((product) => product.family === "python").map((product) => product.name));
     const site = within(footer.getByRole("navigation", { name: "Site" }));
     expect(site.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
     expect(site.queryByRole("link", { name: "About" })).toBeNull();

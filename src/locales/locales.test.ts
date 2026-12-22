@@ -34,10 +34,9 @@ describe("translation catalogs", () => {
   it("leave no string untranslated in Hebrew", () => {
     // Language names are written in each catalog's language, so `language.*` differs anyway.
     const identicalOnPurpose = new Set<string>([
-      // The brand's name, its caption (a slogan, in English everywhere) and its theme's name.
+      // The brand's name, the home's slogan (in English everywhere) and its theme's name.
       "app.brandText",
       "home.eyebrow",
-      "app.caption",
       "settings.appearance.themes.sdlctools",
       // Names written alike in both: a language, a registry, a package index.
       "product.release.python",
